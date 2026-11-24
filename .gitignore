@@ -1,3 +1,12 @@
+## Local environment variable
+local
+
+## Custom compilation reports (necessary for 'fractal' local notification logic)
+compile-report*
+
+# Specialized compilation file
+build/*
+
 ## Core latex/pdflatex auxiliary files:
 *.aux
 *.lof
