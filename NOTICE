@@ -1,0 +1,55 @@
+NOTICE
+======
+
+This repository's educational content is licensed under
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (see
+LICENSE), and its LaTeX configuration bundle under the MIT License
+(see config/LICENSE). Neither license covers the third-party
+resources listed below, which remain the property of their
+respective owners and are documented here for transparency.
+
+--------------------------------------------------------------------
+THIRD-PARTY ASSETS EXCLUDED FROM THIS REPOSITORY'S LICENSES
+--------------------------------------------------------------------
+
+1. Institutional logos
+   Files:      media/logos/fi_color.png
+               media/logos/ing_compu.png
+   Owner:      Facultad de Ingeniería, UNAM
+   Status:     Institutional identity assets. NOT licensed under
+               LICENSE or config/LICENSE. Included solely for use
+               within the course materials for which they were
+               authorized.
+   Usage:      Any reuse, redistribution, or derivative use of these
+               specific files requires separate authorization from
+               the Facultad de Ingeniería's communications/graphic
+               identity office. Do not reuse outside this course's
+               original authorized context without that
+               authorization.
+
+2. [Añadir aquí cualquier otro recurso de terceros: plantillas
+   completas, fuentes tipográficas no estándar, imágenes externas.
+   Para cada uno, documentar: archivo(s), fuente/proveedor,
+   licencia original, y si el texto de esa licencia se reproduce
+   íntegro en un archivo separado, p. ej. LICENSE-THIRD-PARTY.md]
+
+--------------------------------------------------------------------
+LaTeX PACKAGES AND TOOLCHAIN
+--------------------------------------------------------------------
+
+This project is compiled using LaTeX packages and classes distributed
+under the LaTeX Project Public License (LPPL) or other licenses as
+declared by each package's own documentation (see CTAN entries for
+each package used in config/preamble.tex). These are external
+dependencies of the TeX distribution used to compile this material
+and are not redistributed within this repository.
+
+--------------------------------------------------------------------
+DOWNSTREAM USE
+--------------------------------------------------------------------
+
+Anyone reusing this repository, or any derivative of it, is
+responsible for independently obtaining the necessary rights or
+authorizations for the third-party materials listed above. The
+licenses granted in LICENSE and config/LICENSE apply only to the
+content and configuration code authored by Oscar Cabrera Rojas.
