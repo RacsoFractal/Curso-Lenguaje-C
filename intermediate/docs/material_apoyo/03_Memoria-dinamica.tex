@@ -1,0 +1,429 @@
+\documentclass{article}
+
+\input{config/preamble}
+\graphicspath{{shared-media/}{shared-media/logos/}{intermediate/media/03_memoria_dinámica/}}
+\newcommand{\doctitle}{\topicnumber. Memoria dinámica}
+\input{config/header}
+
+\begin{document}
+\newcommand{\topicnumber}{3}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+Hasta ahora, todos los temas vistos en el temario habían utilizado lo que llamamos memoria \textit{estática}. Esto quiere decir que todas las variables, arreglos y espacio en memoria debía estar declarada de antemano para que pudiera ser decidida en \textit{tiempo de compilación}. El programa nos indica cuántos bytes necesita cada variable o arreglo, y esa cantidad queda fija durante toda la ejecución. Sin embargo, los programas que realizamos quedarían demasiado restringidos si tan solo pudiéramos usar cierta cantidad de memoria. Es aquí donde introducimos el concepto de memoria dinámica.
+
+\section{Memoria estática y dinámica}
+
+La \textbf{memoria dinámica}, se decide en tiempo de ejecución: el programa pide memoria cuando la necesita, y puede liberarla cuando ya no la usa. Esta sección explica las diferencias entre la memoria estática y dinámica y el tipo de problemas que resuelve la segunda.
+
+\subsection*{Memoria estática}
+
+\splitpar{
+La memoria estática es como la habitación de un hotel: tiene un número fijo, se sabe desde la reserva cuánto va a costar, y nadie más puede usarla mientras uno esté allí. La reserva se hace al llegar al hotel (al compilar el programa) y se cancela al irse (al terminar el bloque o el programa). Mientras tanto, la habitación está disponible siempre que se la necesite, sin pedir permiso cada vez.
+}{
+Técnicamente, la memoria estática se divide en dos zonas según dónde viva. Las variables globales y las declaradas con \texttt{static} (estáticas) se almacenan en el \textbf{segmento de datos} del programa, una zona que existe durante toda la ejecución. Por otro lado, las variables locales de las funciones viven en el \textbf{stack}, una zona que crece cuando se llama a una función y se reduce cuando esa función termina. En ambos casos, el tamaño y la posición de la memoria están fijos desde la compilación: el programador los decidió al escribir el código, y no cambian mientras el programa corre.
+}
+
+El Código \ref{lst:ej-memoria-estatica} muestra los tres tipos principales de variables con almacenamiento estático: una global, una estática local, y una local automática.
+
+\begin{lstlisting}[
+    caption={Tres tipos de variables con almacenamiento estático: global, estática local y local automática.},
+    label={lst:ej-memoria-estatica},
+]
+#include <stdio.h>
+int global = 10; !1!@
+int arreglo[100]; !2!@
+void incrementar(void) {
+    static int llamadas = 0; !3!@
+    llamadas++;
+    int local = 5; !4!@
+    printf("Llamadas: %d, local: %d\n", llamadas, local);
+}
+int main() {
+    incrementar();
+    incrementar();
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-memoria-estatica}, \lstmark{1} es una variable global: existe desde que arranca el programa hasta que termina, y su valor (\texttt{10}) está guardado en el segmento de datos. \lstmark{2} es un arreglo global de \texttt{100} enteros: también en el segmento de datos, con un tamaño total de \texttt{400} bytes (100 enteros, de 4 bytes cada uno). Dentro de \texttt{incrementar}, \lstmark{3} es \textbf{estática local}: a pesar de estar declarada dentro de la función, no se crea y se destruye en cada llamada; su valor persiste entre llamadas (por eso cuenta cuántas veces se ha llamado a la función). Por esta razón es que en la salida, \texttt{llamadas} imprime \texttt{1} y después \texttt{2}, a pesar de haber sido llamada dos veces distintas en entornos totalmente distintos. 
+
+\lstmark{4}, en cambio, es \textbf{automática}: se crea cada vez que se entra a la función y se destruye al salir, por lo que siempre vale \texttt{5} dentro de la función.
+
+\subsection*{Memoria dinámica}
+
+La memoria dinámica es la que se reserva en tiempo de ejecución. A diferencia de la estática, su tamaño puede cambiar durante la ejecución del programa, y el programador decide cuándo usa. El Código \ref{lst:ej-memoria-dinamica} muestra un ejemplo de uso de la forma más básica: se reserva memoria (\texttt{malloc}), se usa como si fuera un arreglo, y se libera (\texttt{free}).
+
+\begin{lstlisting}[
+    caption={Asignación y liberación de memoria dinámica con \texttt{malloc} y \texttt{free}.},
+    label={lst:ej-memoria-dinamica},
+]
+#include <stdio.h>
+#include <stdlib.h>
+int main() {
+    int *p;
+    p = malloc(sizeof(int) * 10); !1!@
+    if (p == NULL)
+        return 1;
+    p[0] = 1;
+    p[1] = 2;
+    printf("p[0] = %d, p[1] = %d\n", p[0], p[1]);
+    free(p); !2!@
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-memoria-dinamica}, \lstmark{1} reserva espacio para 10 enteros en el \textit{heap}. Tras verificar que se haya reservado memoria correctamente, \texttt{p} se usa como si fuera un arreglo: \texttt{p[0]} y \texttt{p[1]} son los dos primeros enteros del bloque. \lstmark{2} libera la memoria reservada, devolviéndola al sistema para que pueda ser reutilizada. La función \texttt{malloc} y la función \texttt{free} se cubren en detalle en la siguiente sección; este ejemplo es sólo un primer vistazo para entender qué hace la memoria dinámica.
+
+\subsection{Almacenamiento en memoria}
+
+Para entender cómo se distribuyen las variables, podemos visualizar la memoria asignada al programa dividida en cuatro regiones principales. Es necesario conocer estas zonas para evitar errores como \textit{Stack Overflow} (al hacer recursiones o declarar arreglos) o similares.
+
+\begin{enumerate}
+    \item \textbf{Segmento de programa (o de código):} Aquí residen las instrucciones compiladas del programa, es decir, el código binario de nuestras funciones. Suele ser una región de solo lectura para evitar que el programa modifique sus propias instrucciones por accidente.
+    
+    \item \textbf{Segmento de datos:} Aquí se guardan las variables globales y (\texttt{static}). Su espacio queda fijo desde que compila el programa y perdura durante toda la ejecución.
+    
+    \item \textbf{Stack (Pila):} Es una región rápida y organizada donde viven las variables locales. Funciona exactamente como la estructura de datos pila (LIFO): cada llamada a una función ``apila'' un nuevo marco con sus variables locales, y al terminar la función, ese marco se ``desapila''. Su tamaño es bastante limitado.
+    
+    \item \textbf{Heap (Montículo):} Es la gran reserva de memoria disponible para asignaciones dinámicas. Tiene un gran espacio libre y menos estructurado. Es de donde se toma memoria (de manera dinámica) bajo demanda durante la ejecución, dándonos la flexibilidad de pedir bloques enormes o de tamaño variable, según se necesite.
+\end{enumerate}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.45\linewidth]{memoria.png}
+    \caption{Visualización de las regiones de memoria.\cite{memory}}
+    \label{fig:almacenamiento}
+\end{figure}
+
+\begin{important}
+    La memoria dinámica tiene una particularidad que la distingue de la estática: \textbf{el programador es responsable de liberarla}. Si se reserva memoria con \texttt{malloc} (o alguna de las funciones que se cubren en la siguiente sección) y nunca se libera con \texttt{free}, el programa pierde esa memoria hasta que termina. \textbf{Toda asignación dinámica debe ir acompañada de una liberación correspondiente}. Esta responsabilidad, sumada a la posibilidad de que \texttt{malloc} falle, hace que la memoria dinámica requiera más cuidado que la estática, pero a cambio da la flexibilidad de poder crear estructuras de tamaño variable en tiempo de ejecución.
+\end{important}
+
+\section{Funciones de gestión de memoria}
+
+En la sección anterior quedó pendiente cómo funcionaban \texttt{malloc} y \texttt{free}, las dos funciones que permiten asignar y liberar memoria dinámica. Hay, sin embargo, cuatro funciones en total, y cada una tiene un propósito ligeramente distinto. Esta sección cubre las cuatro: (\texttt{malloc}, \texttt{calloc}, \texttt{realloc} y \texttt{free}), sus diferencias, los errores típicos al usarlas, y los patrones seguros de uso.
+
+\subsection*{\texttt{malloc}: reservar memoria}
+
+\splitpar{
+Pedir memoria con \texttt{malloc} es como llegar a un hotel sin reservación: te dan una habitación si hay disponible, o te dicen ``\textit{no hay joven}'' si no. La habitación es tuya hasta que la devuelvas, y nadie más puede usarla mientras tanto. Si el sistema no tiene memoria disponible, la reservación falla y el ``recepcionista'' devuelve un valor especial (\texttt{NULL}) que indica ``\textit{no se pudo joven}''.
+}{
+Técnicamente, \texttt{malloc(size)} reserva un bloque de \texttt{size} bytes en el heap y devuelve la dirección de ese bloque, o \texttt{NULL} si la reserva falló. La memoria reservada no está inicializada: contiene basura hasta que el programador la escriba.
+}
+
+Su sintaxis es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+void *malloc(size_t size);
+\end{lstlisting}
+
+\noindent Donde:
+
+\begin{itemize}
+    \item \texttt{size} es la cantidad de bytes a reservar.
+    \item \textbf{El valor de retorno} es la dirección del bloque o \texttt{NULL}.
+\end{itemize}
+
+El Código \ref{lst:ej-malloc} muestra el uso básico: se reserva espacio para cinco enteros, se inicializan, se imprimen, y se libera la memoria.
+
+\begin{lstlisting}[
+    caption={Uso básico de \texttt{malloc} para reservar y luego liberar un arreglo de cinco enteros.},
+    label={lst:ej-malloc},
+]
+#include <stdio.h>
+#include <stdlib.h>
+int main() {
+    int *p;
+    p = malloc(sizeof(int) * 5); !1!@
+    if (p == NULL) !2!@
+        return 1;
+    for (int i = 0; i < 5; i++)
+        p[i] = i * 10;
+    for (int i = 0; i < 5; i++)
+        printf("%d ", p[i]);
+    printf("\n");
+    free(p); !3!@
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-malloc}, \lstmark{1} reserva espacio para 5 enteros: el operador \code{sizeof(int)} da el tamaño de un entero (4 bytes regularmente), y se multiplica por 5 (para tener espacio para 5 enteros de 4 bytes). La verificación en \lstmark{2} cubre el caso en que la reserva falló: si \texttt{malloc} devuelve \texttt{NULL}, el programa termina con un código de error (\texttt{1}) sin intentar usar la memoria. Tras usar \texttt{p} como si fuera un arreglo normal, se libera con \texttt{free(p)}, como se ve en \lstmark{3}.
+
+\begin{note}
+    La función \texttt{malloc} devuelve un apuntador de tipo \texttt{void *}, que significa ``apuntador a cualquier tipo''. En C, esto se puede asignar directamente a un apuntador de cualquier otro tipo sin necesidad de conversión explícita: \code{int *p = malloc(sizeof(int));} compila sin advertencias. La función \texttt{free} acepta también un \texttt{void *}, lo que permite liberar memoria sin importar el tipo original del apuntador.
+\end{note}
+
+\subsection*{\texttt{calloc}: reservar e inicializar a cero}
+
+La función \texttt{calloc} es similar a \texttt{malloc}, pero con dos diferencias: pide la cantidad de elementos y el tamaño de cada uno por separado, y además \textbf{inicializa la memoria a cero}. Su sintaxis es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+void *calloc(size_t count, size_t size);
+\end{lstlisting}
+
+\noindent El Código \ref{lst:ej-calloc} muestra la diferencia práctica: tras la reserva, los valores del bloque son todos \texttt{0} sin necesidad de un bucle de inicialización explícito.
+
+\begin{lstlisting}[
+    caption={Uso de \texttt{calloc}: la memoria se inicializa automáticamente a cero.},
+    label={lst:ej-calloc},
+]
+#include <stdio.h>
+#include <stdlib.h>
+int main() {
+    int *p;
+    p = calloc(5, sizeof(int)); !1!@
+    if (p == NULL) !2!@
+        return 1;
+    for (int i = 0; i < 5; i++)
+        printf("%d ", p[i]);
+    printf("\n");
+    free(p); !3!@
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-calloc}, \lstmark{1} reserva espacio para 5 enteros y los inicializa en \texttt{0}. El programa imprime \texttt{0 0 0 0 0}, sin necesidad de inicializar explícitamente. La diferencia con \texttt{malloc} es significativa cuando el bloque es grande: un bucle de inicialización recorrería cada posición escribiendo \texttt{0}, mientras que \texttt{calloc} lo hace internamente, en general, más rápido. La verificación de \texttt{NULL} (\lstmark{2}) y la liberación con \texttt{free} (\lstmark{3}) siguen siendo \textbf{obligatorias}.
+
+\subsection*{\texttt{realloc}: redimensionar un bloque}
+
+A veces el tamaño de un bloque reservado con \texttt{malloc} o \texttt{calloc} resulta insuficiente o excesivo al llegar a cierto punto del programa. La función \texttt{realloc} permite cambiar el tamaño de un bloque ya reservado, conservando los datos que ya contenía. Su sintaxis es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+void *realloc(void *ptr, size_t new_size);
+\end{lstlisting}
+
+\noindent El Código \ref{lst:ej-realloc} muestra el uso típico: se reserva un bloque pequeño, se usa, y luego se redimensiona a un tamaño mayor.
+
+\begin{lstlisting}[
+    caption={Uso de \texttt{realloc} para hacer crecer un bloque ya reservado.},
+    label={lst:ej-realloc},
+]
+#include <stdio.h>
+#include <stdlib.h>
+int main() {
+    int *p;
+    p = malloc(sizeof(int) * 3);
+    if (p == NULL)
+        return 1;
+    p[0] = 1; p[1] = 2; p[2] = 3;
+    int *q = realloc(p, sizeof(int) * 6); !1!@
+    if (q == NULL) {
+        free(p);
+        return 1;
+    }
+    p = q;
+    p[3] = 4; p[4] = 5; p[5] = 6;
+    for (int i = 0; i < 6; i++){
+        printf("%d ", p[i]);
+    printf("\n");
+    free(p);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-realloc}, la línea \lstmark{1} cambia el tamaño del bloque a 6 enteros. El resultado se asigna primero a un apuntador temporal \texttt{q}, se verifica que no sea \texttt{NULL}, y solo entonces se actualiza el apuntador original \texttt{p}. Si \texttt{realloc} falla, \texttt{p} sigue siendo válido (con su tamaño original) y se libera con \code{free(p)}.
+
+\begin{important}
+    La función \texttt{realloc} puede \textbf{mover} el bloque a otra dirección si no hay espacio suficiente para crecerlo en su lugar actual. Esto significa que el apuntador devuelto por \texttt{realloc} puede ser distinto al original, y el antiguo debe dejar de usarse tan pronto como se llama a \texttt{realloc}.
+\end{important}
+
+\subsection*{\texttt{free}: liberar memoria}
+
+La función \texttt{free} devuelve al sistema la memoria reservada con \texttt{malloc}, \texttt{calloc} o \texttt{realloc}, dejándola disponible para futuras asignaciones. Su sintaxis es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+void free(void *ptr);
+\end{lstlisting}
+
+\noindent El Código \ref{lst:ej-free} muestra el patrón básico de uso.
+
+\begin{lstlisting}[
+    caption={Patrón de uso de \texttt{free}: liberar la memoria y dejar el apuntador en \texttt{NULL}.},
+    label={lst:ej-free},
+]
+#include <stdio.h>
+#include <stdlib.h>
+int main() {
+    int *p = malloc(sizeof(int) * 5);
+    if (p == NULL)
+        return 1;
+    for (int i = 0; i < 5; i++)
+        p[i] = i * 10;
+    free(p); !1!@
+    p = NULL; !2!@
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-free}, \lstmark{1} devuelve al sistema el bloque de cinco enteros que se había reservado. La línea siguiente, \lstmark{2}, no es estrictamente necesaria pero es una buena práctica: asignar \texttt{NULL} al apuntador después de liberarlo evita que un intento posterior de usar \texttt{p} (sin reasignación previa) desreferencie memoria inválida. La función \texttt{free} acepta un \texttt{NULL} como argumento sin error, lo que hace seguro llamar a \texttt{free(p)} incluso si \texttt{p} ya está en \texttt{NULL}.
+
+\begin{warning}
+    La comprobación \code{if (p == NULL)} después de \texttt{malloc} no es opcional. \texttt{malloc} devuelve \texttt{NULL} cuando la reserva falla, por ejemplo, si el sistema operativo se ha quedado sin memoria disponible. Usar un apuntador \texttt{NULL} provoca un \texttt{Adress boundary error}. Aunque en sistemas modernos con mucha memoria las fallas de \texttt{malloc} son raras para bloques pequeños, la verificación es obligatoria para escribir código correcto, porque las condiciones del sistema pueden cambiar entre ejecuciones.
+\end{warning}
+
+\subsection{Errores comunes al gestionar memoria}
+
+La gestión de memoria dinámica tiene dos errores típicos que todo programa en C debe evitar. A diferencia de los errores de compilación, estos se manifiestan en tiempo de ejecución, y a veces sólo bajo ciertas condiciones, lo que los hace particularmente difíciles de detectar.
+
+\begin{enumerate}
+    \item \textbf{Uso después de liberación}: Ocurre cuando se usa un apuntador cuya memoria ya fue liberada con \texttt{free}. El programa puede parecer funcionar durante las pruebas, pero en una ejecución posterior esos valores pueden haber sido sobrescritos por otras asignaciones, y el programa falla de formas difíciles de reproducir. Tras un \texttt{free}, el apuntador no debe usarse hasta que se le asigne una nueva dirección.
+
+    \item \textbf{Doble liberación}: Ocurre cuando se llama a \texttt{free} dos veces sobre el mismo apuntador sin reasignarlo entre las llamadas. Esto libera memoria que ya estaba libre, lo que es comportamiento indefinido: el sistema puede corromper sus estructuras internas y el programa fallar más tarde de formas aparentemente no relacionadas. Tras un \texttt{free}, debes o reasignar el apuntador o asignarle \texttt{NULL} explícitamente, antes de cualquier otro \texttt{free} sobre él.
+\end{enumerate}
+
+\section{Arreglos dinámicos}
+
+Las dos secciones anteriores cubrieron qué son la memoria estática y la memoria dinámica, y las cuatro funciones (\texttt{malloc}, \texttt{calloc}, \texttt{realloc} y \texttt{free}) que permiten asignar y liberar bloques de memoria previamente reservada. La aplicación más común y útil de todo eso es crear \textbf{arreglos dinámicos}: arreglos cuyo tamaño se conoce o se decide en tiempo de ejecución, y que pueden crecer o reducirse durante la vida del programa.
+
+Recordemos que a los arreglos estáticos teníamos que indicarles el tamaño previamente, no con variables, sino con números discretos, para que siempre tuvieran el mismo tamaño. Esto nos limita a tener siempre la misma cantidad de elementos, o de liberar demasiados incluso si no vamos a ocuparlos. La memoria dinámica nos permitirá reservar exactamente los espacios que necesitamos con la entrada del usuario.
+El Código \ref{lst:ej-arreglo-dinamico-crear} muestra el patrón básico: el usuario indica cuántos elementos quiere, se reserva el espacio exacto, se usa el arreglo, y se libera al final.
+
+\begin{lstlisting}[
+    caption={Creación de un arreglo dinámico cuyo tamaño se conoce en tiempo de ejecución.},
+    label={lst:ej-arreglo-dinamico-crear},
+]
+#include <stdio.h>
+#include <stdlib.h>
+int main() {
+    int n;
+    int *arr;
+    printf("¿Cuántos elementos? ");
+    scanf("%d", &n);
+    arr = malloc(sizeof(int) * n); !1!@
+    if (arr == NULL)
+        return 1;
+    for (int i = 0; i < n; i++)
+        arr[i] = i * 2; !2!@
+    for (int i = 0; i < n; i++)
+        printf("%d ", arr[i]); !3!@
+    printf("\n");
+    free(arr);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-arreglo-dinamico-crear}, la línea clave es \lstmark{1}: reserva un bloque de \texttt{n} enteros, donde \texttt{n} no se conoce hasta la ejecución (tras la entrada del usuario). Tras la verificación de \texttt{NULL}, el bloque se usa como si fuera un arreglo estático, con la notación normal de corchetes: \lstmark{2} escribe en la posición \texttt{i}, y \lstmark{3} lee de ella. La diferencia con un arreglo estático es solo el origen del bloque: en este caso, el bloque lo pidió el programa en tiempo de ejecución, y se libera explícitamente con \code{free(arr);} al final.
+
+\subsection*{Crecer un arreglo con realloc}
+
+El patrón anterior sirve cuando se conoce el tamaño del arreglo desde el principio. Pero hay situaciones más comunes en la práctica: el arreglo se va llenando con datos que llegan uno a uno (por ejemplo, lecturas de un archivo o entradas del usuario), y no se sabe de antemano cuántos habrá. En esos casos se reserva un \textbf{tamaño inicial} y, cuando se llena, se usa \texttt{realloc} para hacerlo más grande. El Código \ref{lst:ej-arreglo-dinamico-realloc} muestra el patrón de un ``arreglo que duplica su tamaño al llenarse''.
+
+\begin{lstlisting}[
+    caption={Arreglo dinámico que duplica su tamaño con \texttt{realloc} cada vez que se llena.},
+    label={lst:ej-arreglo-dinamico-realloc},
+]
+#include <stdio.h>
+#include <stdlib.h>
+int main() {
+    int *arr = NULL;
+    int n = 0;
+    int capacidad = 4;
+    arr = malloc(sizeof(int) * capacidad);
+    if (arr == NULL)
+        return 1;
+    for (int dato = 1; dato <= 10; dato++) {
+        if (n == capacidad) {
+            int *q = realloc(arr, sizeof(int) * capacidad * 2);
+            if (q == NULL) {
+                free(arr);
+                return 1;
+            }
+            arr = q;
+            capacidad *= 2;
+        }
+        arr[n] = dato;
+        n++;
+    }
+    for (int i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+    printf("\n");
+    free(arr);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-arreglo-dinamico-realloc}, el programa guarda los números del 1 al 10 en un buffer que inicialmente tiene capacidad para \texttt{4} enteros. Cada vez que se llena (cuando \code{n == capacidad}), llama a \texttt{realloc} para duplicar la capacidad, hasta llegar a \texttt{8}. Esto es seguro por dos razones: primero, el resultado de \texttt{realloc} se asigna a un apuntador temporal \texttt{q}, que se verifica contra \texttt{NULL} antes de actualizar \texttt{arr}; si \texttt{realloc} falla, \texttt{arr} sigue siendo válido con su tamaño original, y se libera con \code{free(arr);}. Segundo, copiar a \texttt{q} primero garantiza que, si \texttt{realloc} falla, no se ha perdido la dirección original del bloque.
+
+\begin{important}
+    La asignación directa \code{arr = realloc(arr, nuevo\_tamaño);} es un error clásico: si \texttt{realloc} falla y devuelve \texttt{NULL}, la dirección original del bloque (que estaba en \texttt{arr}) se ha perdido, porque \texttt{NULL} la sobrescribió. El bloque original sigue existiendo en memoria, pero el programa ya no tiene cómo liberarlo, lo que es una \textbf{fuga de memoria}. El un patrón seguro de utilizar: el resultado de \texttt{realloc} se asigna primero a un apuntador temporal, se verifica, y solo entonces se actualiza el original.
+\end{important}
+
+\section{Tipos de datos abstractos y memoria dinámica}
+
+En el Tema 8 aprendimos a definir \textbf{tipos de datos abstractos} utilizando \texttt{struct} para agrupar variables de distintos tipos bajo un mismo nombre. Hasta ahora, habíamos declarado estas estructuras como variables locales estáticas. Esto funciona bien para casos sencillos, pero tiene una limitación importante: las variables locales desaparecen al terminar la función donde fueron creadas, y su tamaño debe conocerse desde que se escribe el código.
+
+¿Qué pasa si queremos que una función construya una estructura compleja y se la devuelva al resto del programa para que la siga usando sin que se borre? ¿O qué pasa si queremos crear una lista de estructuras cuyo tamaño dependa de los datos que el usuario vaya ingresando? Aquí es donde la memoria dinámica se vuelve indispensable para los tipos de datos abstractos.
+
+\subsection*{Instanciación}
+
+Para guardar un tipo de dato abstracto en la memoria dinámica, necesitamos usar un apuntador. En lugar de pedir espacio para tipos básicos como \texttt{int} o \texttt{float}, le pedimos a \texttt{malloc} el tamaño exacto de nuestra estructura utilizando el operador \texttt{sizeof}.
+
+El Código \ref{lst:ej-tda-dinamico} muestra cómo reservar memoria para una estructura, acceder a sus datos y finalmente liberarla.
+
+\begin{lstlisting}[
+    caption={Asignación dinámica de una estructura y uso del operador flecha.},
+    label={lst:ej-tda-dinamico},
+]
+#include <stdio.h>
+#include <stdlib.h>
+struct Estudiante {
+    int id;
+    float promedio;
+};
+int main() {
+    struct Estudiante *alumno;
+    alumno = malloc(sizeof(struct Estudiante)); !1!@
+    if (alumno == NULL)
+        return 1;
+    alumno->id = 314159; !2!@
+    alumno->promedio = 9.5;
+    printf("ID: %d, Promedio: %.1f\n", alumno->id, alumno->promedio);
+    free(alumno); !3!@
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-tda-dinamico}, \lstmark{1} solicita al \textit{heap} el espacio exacto para almacenar un \texttt{struct Estudiante}. Es fundamental pasarle a \texttt{sizeof} el nombre de la estructura completa (\texttt{struct Estudiante}) y no solo el apuntador, para asegurar que el sistema reserve los bytes necesarios para todos los campos internos.
+
+Hay un cambio de sintaxis en \lstmark{2}. Como \texttt{alumno} ya no es una estructura estática, sino un \textit{apuntador} a una estructura en la memoria dinámica, no podemos usar el operador punto (\texttt{.}) para acceder a sus miembros. En C, para acceder a los campos de una estructura a través de un apuntador, utilizamos el \textbf{operador flecha} (\texttt{->}). Finalmente, en \lstmark{3}, devolvemos la memoria de toda la estructura al sistema usando el mismo apuntador.
+
+\subsection{Estructuras de datos}
+
+La verdadera ventaja de tener \textbf{tipos de datos abstractos} en la memoria dinámica es que las estructuras pueden contener apuntadores a \textit{otras} estructuras, que pueden ser del mismo tipo.
+
+Si declaramos un \texttt{struct} estático o un arreglo de estructuras, el tamaño es fijo y los elementos deben estar físicamente juntos en la memoria. Pero si una estructura dinámica tiene un apuntador hacia otra estructura dinámica, podemos ir encadenándolas en tiempo de ejecución. Esto permite construir \textbf{estructuras de datos dinámicas}. 
+
+En estas estructuras, los elementos están dispersos en el \textit{heap} y conectados mediante apuntadores. Cada vez que necesitamos agregar un elemento nuevo al programa, simplemente usamos \texttt{malloc} para crear un nuevo \texttt{struct} y actualizamos los apuntadores para enlazarlo al resto. Cuando un elemento ya no se necesita, se reasignan los enlaces y se usa \texttt{free} sobre ese elemento específico, sin afectar a los demás.
+
+\begin{warning}
+    Al trabajar con estructuras conectadas por apuntadores (como en una lista ligada), liberar la memoria requiere más cuidado. Si tienes varias estructuras enlazadas entre sí en el \textit{heap}, no basta con hacer \texttt{free} a la primera de ellas. Si destruyes el primer eslabón, pierdes el acceso a los demás pero su memoria sigue ocupada. El programador debe asegurarse de recorrer los apuntadores y liberar cada una de las estructuras reservadas para no dejar memoria sin liberar (fugas de memoria).
+\end{warning}
+
+\stepcounter{section}
+\renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
+\addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
+\bibliographystyle{IEEEtran}
+\bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+
+\end{document}

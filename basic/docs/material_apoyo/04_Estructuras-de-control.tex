@@ -1,0 +1,405 @@
+\documentclass{article}
+
+\input{config/preamble}
+\graphicspath{{shared-media/}{shared-media/logos/}}
+\newcommand{\doctitle}{\topicnumber. Estructuras de control}
+\input{config/header}
+
+\begin{document}
+\newcommand{\topicnumber}{4}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+Retomando lo visto en el Tema 1 con los diagramas de flujo y pseudocódigo, una característica fundamental de un programa es la capacidad de tomar decisiones. El lenguaje debe ser capaz de hacer comparaciones que den lugar a la toma de decisiones, que tendrá una consecuencia en la dirección que tome el flujo del programa durante su ejecución.
+La toma de decisiones es lo que diferencia a una receta de cocina de un algoritmo computacional.
+
+\section{Operadores lógicos}
+
+Antes de empezar a decidir el camino que tomará nuestro código, debemos saber diferenciar estados y comparar números. En el lenguaje C, históricamente no existía un tipo de dato específico para representar valores booleanos (verdadero o falso). En su lugar, podemos utilizar números enteros para evaluar condiciones usando la convención más popular: el valor \texttt{0} se considera \textbf{falso}, y cualquier valor distinto de cero (preferiblemente \texttt{1}) se considera \textbf{verdadero}. 
+
+Para construir condiciones, utilizamos dos categorías de operadores según su naturaleza.
+
+\subsection{Operadores relacionales}
+
+Son operadores binarios, y permiten comparar dos valores numéricos.
+El resultado de estas operaciones siempre dará como resultado \textbf{verdadero} o \textbf{falso}, es decir, \texttt{1} o \texttt{0}, según se cumpla o no la expresión
+
+\begin{enumerate}
+    \item \textbf{Igualdad (\texttt{==}):} \texttt{a == b}. Devuelve verdadero si ambos elementos son el mismo valor.
+    \item \textbf{Desigualdad (\texttt{!=}):} \texttt{a != b}. Devuelve verdadero si los operandos son diferentes.
+    \item \textbf{Estrictamente menor que (\texttt{<}):} \texttt{a < b}. Verdadero si el primer operando es estrictamente menor que el segundo.
+    \item \textbf{Estrictamente mayor que (\texttt{>}):} \texttt{a > b}. Verdadero si el primer operando es estrictamente mayor.
+    \item \textbf{Menor o igual que (\texttt{<=}):} \texttt{a <= b}. Verdadero si el primero es menor o igual al segundo.
+    \item \textbf{Mayor o igual que (\texttt{>=}):} \texttt{a >= b}. Verdadero si el primero es mayor o igual al segundo.
+\end{enumerate}
+
+\begin{warning}
+     Es un error común confundir el operador igualdad (\texttt{==}) con el operador de asignación (\texttt{=}). De ignorarse y utilizar accidentalmente el operador de asignación, el valor de retorno, o el utilizado en la expresión para comprobar si se cumple, será el valor asignado al operando izquierdo. Esto puede comúnmente provocar falsos positivos, obteniendo un verdadero cuando no debería.
+\end{warning}
+
+\subsection{Operadores lógicos}
+
+Normalmente necesitamos hacer múltiples comparaciones al mismo tiempo. Cuando es el caso, los operadores lógicos nos permiten combinarlas. Operan sobre valores booleanos (1 y 0) y devuelven otro booleano (1 o 0).
+
+\begin{enumerate}
+    \item \textbf{AND Lógico (\texttt{\&\&}):} \texttt{condicionA \&\& condicionB}. Devuelve verdadero \textbf{solo si ambas} condiciones son verdaderas. Si alguna es falsa, el resultado final es falso.
+    \item \textbf{OR Lógico (\texttt{||}):} \texttt{condicionA || condicionB}. Devuelve verdadero si \textbf{al menos una} de las condiciones es verdadera. Solo es falso cuando ambas son falsas simultaneamente.
+    \item \textbf{NOT Lógico (\texttt!}): \texttt{!condicion}. Es un operador unario que invierte el resultado de la expresión. Si la condición es verdadera (\texttt{1}), la convierte en falsa (\texttt{0}), y viceversa.
+\end{enumerate}
+
+\begin{note}
+    Los operadores lógicos realizan una \textit{evaluación en cortocircuito}. Las expresiones se evalúan de izquierda a derecha, y se detienen en cuanto podamos predecir el resultado final. Por ejemplo, si estamos usando un AND Lógico, y llegamos a una expresión que da \texttt{false} como resultado, dejamos de evaluar el resto de expresiones, pues sabemos que no será posible obtener un positivo.
+\end{note}
+
+
+\begin{lstlisting}[
+    caption={Ejemplo en código del uso de operadores relacionales.},
+    label=lst:operadores_logicos
+]
+#include <stdio.h>
+int main(){
+    int a = 3, b = 25;
+
+    int menor = a < b; !1!@
+    int notMenor = !menor;
+    return 0;
+}
+\end{lstlisting}
+
+El valor de la variable \texttt{menor} en~\lstmark{1} será positivo, pues el valor de \texttt{a} (3), es, en efecto, menor que el valor de \texttt{b} (25).
+Por otro lado, el valor de \texttt{notMenor} será negativo, ya que está tomando el valor contrario a \texttt{menor}.
+
+\section{Estructuras condicionales}
+
+Ya que sabemos cómo construir \textit{expresiones} que sean verdaderas o falsas en tiempo de ejecución ahora somos capaces de usarlas para controlar el flujo de ejecución de nuestro programa.
+
+Las \textbf{estructuras condicionales} son las herramientas que el lenguaje C ofrece para decidir \textit{qué} bloque de código se ejecuta y \textit{cuándo}, en función del resultado de una \textbf{condición lógica}. Lo que en los diagramas de flujo del Tema 2 eran rombos de decisión se traducen aquí a las palabras reservadas \texttt{if}, \texttt{else} y \texttt{switch}, principalmente.
+
+\subsection{La estructura \texttt{if-else}}
+
+La estructura más simple es el \texttt{if-else}, que ejecuta un bloque de código solo si la condición resulta verdadera:
+
+\begin{lstlisting}
+if (condición) {
+    // instrucciones si la condición es verdadera
+}
+\end{lstlisting}
+
+La condición va siempre entre paréntesis. Si es verdadera (cualquier valor distinto de cero en C), se ejecuta el bloque dentro de las llaves; si es falsa (cero), el programa se salta ese bloque y continúa con lo que sigue.
+
+Un ejemplo un poco más real del uso del \texttt{if} se puede ver en el Código \ref{lst:if-sintaxis}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: verificar si un número es positivo.},
+    label=lst:if-sintaxis
+]
+int n;
+scanf("%d",&n);
+if (n > 0) {
+    printf("El número es positivo.\n");
+}
+\end{lstlisting}
+
+La estructura \texttt{if} por sí sola sólo cubre la mitad del camino: hace algo o no hace nada. Para elegir entre dos caminos posibles se añade la palabra \texttt{else}, la sintaxis completa entonces es la siguiente:
+
+\begin{lstlisting}
+if (condición) {
+    // instrucciones si verdadero
+} else {
+    // instrucciones si falso
+}
+\end{lstlisting}
+
+Sólo uno de los dos bloques se ejecuta: el del \texttt{if} si la condición es verdadera, o el del \texttt{else} si es falsa. Un ejemplo completo del uso del \texttt{if-else} se pude ver en el Código \ref{lst:ej-paridad}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: Verificar paridad de un número.},
+    label=lst:ej-paridad
+]
+int n;
+scanf("%d",&n);
+if (n % 2 == 0) {
+    printf("El número es par.\n");
+} else {
+    printf("El número es impar.\n");
+}
+\end{lstlisting}
+
+\subsection*{Encadenar condiciones con \texttt{else if}}
+
+Cuando hay más de dos caminos posibles según el valor de una expresión, se pueden encadenar varias condiciones con \texttt{else if}:
+
+\begin{lstlisting}[
+    caption={Sintaxis de \texttt{if-else if-else}.}
+    label=lst:else-if-sintaxis
+]
+if (condición1) {
+    // ...
+} else if (condición2) {
+    // ...
+} else if (condición3) {
+    // ...
+} else {
+    // caso por defecto (opcional)
+}
+\end{lstlisting}
+
+Las condiciones se evalúan en orden, de arriba hacia abajo. En cuanto una resulta verdadera, se ejecuta su bloque y las ramas siguientes se ignoran. Si ninguna se cumple, se ejecuta el bloque del \texttt{else} final, que es opcional. Un ejemplo práctico de esto se puede ver en el Código \ref{lst:ej-ifs-anidados}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: clasificar una calificación.},
+    label=lst:ej-ifs-anidados
+]
+int calificacion;
+scanf("%d",&calificacion);
+if (calificacion >= 9) {
+    printf("Excelente\n");
+} else if (calificacion >= 7) {
+    printf("Aprobado\n");
+} else {
+    printf("Reprobado\n");
+}
+\end{lstlisting}
+
+\subsection*{Condicionales anidadas}
+
+Una estructura condicional puede contener otras dentro, formando lo que se conoce como \textbf{anidación}. Esto permite tomar decisiones \textit{finitas} dependiendo de otras decisiones anteriores, como se ve en el Código \ref{lst:ej-ifs-anidados2}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: condicionales anidadas (verificación de usuario y contraseña).},
+    label=lst:ej-ifs-anidados2
+]
+if (usuario_es_admin) {
+    if (contraseña_correcta) {
+        printf("Acceso permitido al panel.");
+    } else {
+        printf("Contraseña incorrecta.");
+    }
+} else {
+    printf("No tienes permisos de administrador.");
+}
+\end{lstlisting}
+
+En el ejemplo Código \ref{lst:ej-ifs-anidados2}, primero se verifica si el usuario es administrador; sólo si lo es, se procede a verificar la contraseña. Un usuario sin permisos de administrador ni siquiera ve el chequeo de contraseña. El anidamiento refleja una \textbf{jerarquía de condiciones}: la segunda pregunta sólo tiene sentido si la primera ya se cumplió, y las llaves de cierre deben coincidir con cada apertura correspondiente.
+
+\subsection{El operador ternario \texttt{?:}}
+
+Para los casos en que se quiere elegir entre dos valores según una condición, existe una forma mucho más compacta que \texttt{if-else}: el \textbf{operador ternario} \texttt{?:}, llamado así porque está formado por tres partes. Su sintaxis es:
+
+\begin{lstlisting}
+condición ? expresión1 : expresión2
+\end{lstlisting}
+
+La estructura se lee así: si la condición es verdadera, el resultado de toda la expresión es \texttt{expresión1}; si es falsa, es \texttt{expresión2}. A diferencia de \texttt{if}, el operador ternario \textit{devuelve} uno de los dos valores en lugar de ejecutar instrucciones, así que se usa casi siempre del lado derecho de una asignación o dentro de otra expresión, como se ve en el Código \ref{lst:ternario-max}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: máximo entre dos números.},
+    label=lst:ternario-max
+]
+// Max con ternario
+int a, b;
+scanf("%d %d",&a,&b);
+int max = (a > b) ? a : b;
+// Max con if-else
+if (a > b) {
+    max = a;
+} else {
+    max = b;
+}
+\end{lstlisting}
+
+\subsection{La estructura \texttt{switch}}
+
+Cuando hay muchas decisiones posibles sobre \textit{el valor de una sola variable}, escribir una cadena larga de \texttt{else if} resulta verboso. Para esos casos existe \texttt{switch}, una estructura diseñada específicamente para elegir entre varios caminos según el valor de una expresión. La sintaxis del \texttt{switch} es la siguiente:
+
+\begin{lstlisting}
+switch (variable) {
+    case valor1:
+        // instrucciones
+        break;
+    case valor2:
+        // instrucciones
+        break;
+    default:
+        // caso por defecto (opcional)
+        break;
+}
+\end{lstlisting}
+
+Cada \texttt{case} representa un valor posible de la variable. Cuando la variable coincide con un valor, se ejecuta su bloque hasta encontrar un \texttt{break}, que saca el flujo de la estructura. Si ningún \texttt{case} coincide, se ejecuta el bloque \texttt{default}, que es opcional pero muy recomendable para detectar valores inesperados.
+
+\begin{lstlisting}[
+    caption={Ejemplo: día de la semana.},
+    label=lst:switch-dia
+]
+int dia;
+scanf("%d",&dia);
+switch (dia) {
+    case 1: printf("Lunes\n"); break;
+    case 2: printf("Martes\n"); break;
+    case 3: printf("Miércoles\n"); break;
+    case 4: printf("Jueves\n"); break;
+    case 5: printf("Viernes\n"); break;
+    case 6: printf("Sábado\n"); break;
+    case 7: printf("Domingo\n"); break;
+    default: printf("Día inválido\n"); break;
+}
+\end{lstlisting}
+
+La estructura \texttt{switch} tiene tres limitaciones importantes que hay que recordar:
+
+\begin{enumerate}
+    \item \textbf{Sólo funciona con valores enteros:} acepta \texttt{int}, \texttt{char}, tipos \texttt{enum} y similares; no acepta \texttt{float}, \texttt{double} ni cadenas (\texttt{char[]}).
+    \item \textbf{Los \texttt{case} deben ser constantes:} no pueden ser variables ni expresiones que se calculen en tiempo de ejecución.
+    \item \textbf{El \texttt{break} es obligatorio para no caer al siguiente caso.} Si se olvida, cuando un \texttt{case} coincide, la ejecución no se detiene en su \texttt{break}, sino que \textit{cae} (\textit{fallthrough}) al siguiente \texttt{case}. Ese comportamiento se aprovecha rara vez; en general, mejor siempre ponerlo.
+\end{enumerate}
+
+\section{Estructuras iterativas}
+
+Las estructuras condicionales vistas en la sección anterior permiten al programa elegir entre caminos diferentes según una condición, pero los programas reales casi siempre necesitan además \textit{repetir} la misma tarea varias veces. Las \textbf{estructuras iterativas}, conocidas también como \textbf{bucles} o \textbf{ciclos}, son las herramientas que el lenguaje C ofrece para ejecutar un bloque de código múltiples veces, ya sea un número fijo de iteraciones o mientras una condición se cumpla.
+
+\subsection{El bucle \texttt{while}}
+
+El bucle más elemental es \texttt{while}. Repite un bloque de código mientras una condición sea verdadera. La condición se verifica \textit{antes} de cada iteración: si es falsa desde un principio, el bloque nunca llega a ejecutarse. La sintaxis del bucle while es:
+
+\begin{lstlisting}
+while (condición) {
+    // bloque de código
+}
+\end{lstlisting}
+
+Un ejemplo de cuenta regresiva se puede ver en el Código \ref{lst:ej-cuenta}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: cuenta regresiva con \texttt{while}.},
+    label=lst:ej-cuenta
+]
+int n;
+scanf("%d",&n);
+while (n >= 0) {
+    printf("%d\n", n);
+    n--;
+}
+\end{lstlisting}
+
+El bucle del Código \ref{lst:ej-cuenta} comienza con \texttt{n} valiendo el número que el usuario introdujo. En cada iteración imprime el valor actual de \texttt{n} y luego le resta uno. Cuando \texttt{n} llega a ser negativo, la condición \texttt{n >= 0} se vuelve falsa y el ciclo termina. Con la entrada \texttt{5}, el programa imprime \texttt{5}, \texttt{4}, \texttt{3}, \texttt{2}, \texttt{1}, \texttt{0} y termina.
+
+\subsection{El bucle \texttt{do-while}}
+
+El bucle \texttt{do-while} es similar a \texttt{while}, con una diferencia importante: la condición se verifica \textit{después} de ejecutar el bloque, no antes. Esto garantiza que el bloque se ejecute \textit{al menos una vez}, sin importar el valor inicial de la condición. Su sintaxis es:
+
+\begin{lstlisting}
+do {
+    // bloque de código
+} while (condición);
+\end{lstlisting}
+
+\noindent Su uso más común es pedir un dato al usuario y repetir la pregunta mientras el dato no sea válido, como en el Código \ref{lst:ej-validar}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: validación de entrada con \texttt{do-while}.},
+    label=lst:ej-validar
+]
+int n;
+do {
+    printf("Ingrese un número entre 1 y 10: ");
+    scanf("%d",&n);
+} while (n < 1 || n > 10);
+printf("Número válido: %d\n", n);
+\end{lstlisting}
+
+El bucle del Código \ref{lst:ej-validar} siempre pregunta al menos una vez: si el usuario ingresa un número fuera de rango, la condición al final devuelve verdadero y el ciclo se repite. Sólo cuando el usuario ingresa un número entre \texttt{1} y \texttt{10}, la condición es falsa y el bucle termina, pasando al \texttt{printf} final.
+
+\subsection{El bucle \texttt{for}}
+
+Cuando se sabe de antemano cuántas veces debe repetirse un bloque, el bucle \texttt{for} resulta más conveniente que \texttt{while}. A diferencia de un \texttt{while} puro, \texttt{for} concentra en una sola línea los tres elementos que controlan un ciclo: la \textit{inicialización} (lo que se hace \textit{antes} de empezar), la \textit{condición} (lo que se verifica \textit{en cada iteración}) y el \textit{incremento} (lo que se hace \textit{al final} de cada iteración). Su sintaxis es:
+
+\begin{lstlisting}
+for (inicialización; condición; incremento) {
+    // bloque de código
+}
+\end{lstlisting}
+
+\noindent Un ejemplo de suma acumulada se puede ver en el Código \ref{lst:ej-suma}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: suma acumulada con \texttt{for}.},
+    label=lst:ej-suma
+]
+int n;
+int i;
+int suma = 0;
+scanf("%d",&n);
+for (i = 1; i <= n; i++) {
+    suma = suma + i;
+}
+printf("La suma de 1 a %d es %d\n", n, suma);
+\end{lstlisting}
+
+El bucle del Código \ref{lst:ej-suma} suma los números del \texttt{1} al \texttt{n} que el usuario proporcionó. Con la entrada \texttt{5}, el resultado es \texttt{15} (porque \texttt{1 + 2 + 3 + 4 + 5 = 15}).
+
+\subsection{Sentencias \texttt{break} y \texttt{continue}}
+
+A veces se necesita un control más fino sobre cuándo un bucle debe terminar o saltarse una iteración. Para esos casos existen las instrucciones \texttt{break} y \texttt{continue}:
+
+\begin{itemize}
+    \item \textbf{\texttt{break}}: termina el bucle de inmediato, sin importar si la condición sigue siendo verdadera.
+    \item \textbf{\texttt{continue}}: salta el resto de instrucciones del bucle para esa iteración, pasando directamente a la siguiente iteración.
+\end{itemize}
+
+Ambas se usan típicamente dentro de un \texttt{if} para decidir cuándo aplicarlas. Un ejemplo que muestra ambas en acción se puede ver en el Código \ref{lst:ej-break-continue}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: uso combinado de \texttt{break} y \texttt{continue}.},
+    label=lst:ej-break-continue
+]
+int n;
+printf("Ingrese números (0 para terminar, negativos se omiten):\n");
+while (1) {
+    scanf("%d",&n);
+    if (n == 0) {
+        break;
+    }
+    if (n < 0) {
+        continue;
+    }
+    printf("Procesado: %d\n", n);
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-break-continue}, el bucle usa el patrón clásico de \textit{centinela}: \texttt{while (1)} haría un ciclo infinito, pero la línea \texttt{if (n == 0) \{ break; \}} lo interrumpe cuando el usuario ingresa \texttt{0} como señal de terminación. Por su parte, \texttt{if (n < 0) \{ continue; \}} no termina el bucle, sólo se salta los números negativos y pasa a la siguiente iteración.
+
+\subsection*{Bucles anidados}
+
+Un bucle puede contener a otros bucles en su cuerpo. Esto resulta especialmente útil cuando se necesita iterar sobre más de una dimensión, como en una tabla de multiplicar. Un ejemplo se puede ver en el Código \ref{lst:ej-tabla}.
+
+\begin{lstlisting}[
+    caption={Ejemplo: tabla de multiplicar con bucles anidados.},
+    label=lst:ej-tabla
+]
+int n;
+int i;
+int j;
+scanf("%d",&n);
+for (i = 1; i <= n; i++) {
+    for (j = 1; j <= n; j++) {
+        printf("%4d", i * j);
+    }
+    printf("\n");
+}
+\end{lstlisting}
+
+El bucle exterior controla las filas y el interior controla las columnas. Para cada valor de \texttt{i}, el bucle interior imprime toda la fila correspondiente de la tabla. Si el usuario ingresa \texttt{4}, el programa imprime las cuatro primeras filas y columnas de la tabla de multiplicar. Nótese la sangría creciente: cada nivel de anidamiento se indenta un nivel más a la derecha, dejando claro visualmente qué cuerpo pertenece a qué bucle.
+
+\end{document}

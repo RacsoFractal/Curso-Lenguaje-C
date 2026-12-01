@@ -1,0 +1,96 @@
+\usepackage[hidelinks]{hyperref}   % Permite poner hipervínculos
+\usepackage{url}    % Formatea texto de url correctamente
+\usepackage{comment}    % Comentar bloques de líneas mediante begin-end
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}       % Paquete para comillas tipográficas
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{adjustbox}  % Para utilizar adjustbox en tablas y evitar overflow por datos. Para mdframed rounded.
+\usepackage{multicol}
+\usepackage{caption}
+\usepackage{emptypage}
+\usepackage[x11names,svgnames,dvipsnames]{xcolor} % https://mirror.math.princeton.edu/pub/CTAN/macros/latex/contrib/xcolor/xcolor.pdf
+\usepackage{listings}   %   Incluir código fuente formateado
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{changepage}
+\usepackage{lmodern}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{xparse}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{lipsum}
+\usepackage{tocloft}
+\usepackage{epigraph}
+\usepackage{paracol}
+\usepackage{fontawesome5} % https://mirrors.ibiblio.org/CTAN/fonts/fontawesome5/doc/fontawesome5.pdf
+\usepackage{tikz}
+\usepackage[spanish,es-noshorthands]{babel}   % top of config/preamble.tex
+
+\renewcommand{\contentsname}{Contenidos}
+\renewcommand{\figurename}{Imagen}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\thesection}{\topicnumber.\arabic{section}}
+\renewcommand{\cftsecfont}{\normalfont}
+\renewcommand{\cftsecpagefont}{\normalfont}
+%\renewcommand{\cftsecdotsep}{10}
+\addtolength{\cftbeforesecskip}{-6pt}
+\setlength{\cftsecnumwidth}{3em}
+\SetLipsumLanguage{spanish}
+
+\geometry{
+    includehead,
+    nomarginpar,
+    headheight = 3.3cm,
+    top = 0.5cm,
+    left = 2cm,
+    right = 2cm,
+    bottom = 1.5cm,
+    footskip = 0.6cm
+}
+\hypersetup{
+    colorlinks = true,              % Habilita los enlaces con color
+    linkcolor = black,              % Enlaces internos (índice)
+%    filecolor = black,              % Enlaces a archivos
+    urlcolor = SteelBlue4,          % Enlaces web
+    citecolor = red     % Citas
+}
+
+\input{config/colors}
+\input{config/splitpar}
+\input{config/definition-frame}
+\input{config/callout-boxes}
+\input{config/code-circled-numbers}
+\input{config/listing}
+\lstset{ style = c }
+
+\newcommand{\ponderation}[1]{%
+  \dotfill\makebox[3em][r]{#1}%
+}
+
+\definecolor{codeFg}{HTML}{1818f7}
+\definecolor{codeBg}{HTML}{e8e8fe}
+\NewDocumentCommand{\code}{m}{%
+    \tcbox[%
+        on line,
+        colback=codeBg,
+        colframe=codeFg,
+        coltext=codeFg,
+        boxrule=0.4pt,
+        arc=3pt,
+        left=3pt,
+        right=3pt,
+        top=3pt,
+        bottom=3pt,
+        boxsep=0pt,
+        nobeforeafter,
+        fontupper=\ttfamily,
+    ]{#1}%
+}

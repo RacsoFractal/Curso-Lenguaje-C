@@ -1,0 +1,245 @@
+\documentclass{article}
+
+\input{config/preamble}
+\newcommand{\doctitle}{\topicnumber. Complementos útiles al lenguaje}
+\input{config/header}
+\addtolength{\cftsubsecnumwidth}{1em}
+
+\begin{document}
+\newcommand{\topicnumber}{6}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+Durante los primeros temas del curso, se cubrió la sintaxis básica del lenguaje y se estudiaron por separado los bloques de construcción que existen para crear programas desde los conceptos más sencillos y que existen en todos los lenguajes de programación (variables, estructuras de control, arreglos, funciones); sabiendo esto es fácil que el estudiante empiece a crear programas sencillos que empiecen a cumplir algún rol dentro de su propio flujo de trabajo, automatizar cosas sencillas. A su vez, tras practicar los temas 3-6, el estudiante desarrollará dominio en el funcionamiento de cualquier tipo de programa, de tal forma que le será sencillo mudarse a otras tecnologías. Si bien los temas 7-9 son parte fundamental del lenguaje, representan aspectos que la mayoría de tecnologías modernas maneja de forma automática o más amigable, por lo que puede resultar engorroso aprenderlas para la persona que escogiera tomar el curso como una introducción general a la programación, aún así, quedará satisfecha en llegar hasta el punto de únicamente entender los conceptos sin meterse en la implementación concreta, pues estos temas no dejan de estar presentes en cualquier tecnología de desarrollo, por muy escondida que esté.\\
+
+Sin embargo, quien adopte el lenguaje C para trabajar en algún proyecto se encontrará limitado con las herramientas que se vieron en todo lo que va de curso. Con todos los matices que se le puedan asignar, los temas vistos hasta el momento no dejan de ser eso: herramientas, bloques de construcción. Así, mientras el estudiante se limite a estas herramientas para escribir programas útiles, se sentirá incompleto con la forma específica de implementar sus propias ideas.
+
+Es así como nace el Tema 10, como una colección de elementos, prácticas y más herramientas que apuntan a ayudar a la persona que adopte el lenguaje C como parte de sus tecnologías de desarrollo. A diferencia de los temas 3-9, es menos práctico, se plantea explicar los conceptos y funcionamientos para que el estudiante los aborde y conozca a medida que lo vaya necesitando, pero teniendo siempre presente que si piensa en algún momento \textit{¿Y no hay una forma más sencilla de hacer esto?} o \textit{No puedo ser la primera persona en tratar de resolver este problema}, que tenga las nociones de lo que existe y puede utilizar.
+
+\section{Declaración de constantes}
+
+Al principio, la primera noción de la que nació lo que son los identificadores fue las \textbf{variables}, esas que se pudieron entender como \textit{cajitas} para guardar información y trabajar con ella a lo largo del programa (y en tiempo de ejecución). Además de esta noción, las variables cumplen otro rol de forma inherente: proporcionan contexto.
+
+Si bien una misma variable puede reutilizarse a lo largo del programa para distintas lógicas, hasta ese punto el programador puede contar con que esa variable cumple una función designada dentro del programa. Por ejemplo, la variable \texttt{i} cumple la función de iterar a lo largo de ciclos, la variable \texttt{menu} representa la entrada del usuario para el menú de interfaz, la variable \texttt{n} representa el tamaño del vector que el usuario quiere crear\dots\newline
+
+Bien, pues junto a las variables existe su contraparte, las \textbf{constantes}, que se definen como un identificador que tiene asociado un valor, pero que es inmutable y está definido desde su declaración.
+
+La sintaxis para declarar una constante es la siguiente:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+#define identificador valor
+\end{lstlisting}
+
+Donde:
+
+\begin{itemize}
+    \item \texttt{identificador}: es el identificador asignado para la constante.
+    \item \texttt{valor}: es el valor que se tiene asociado para la constante.
+\end{itemize}
+
+Al ser un identificador, aparte de deber cumplir con las reglas vistas en el curso para identificadores, significa que en cualquier lugar del programa donde se vea \texttt{identificador}, en verdad se está trabajando con \texttt{valor}.
+
+Por ejemplo, si se define la siguiente constante:
+
+\begin{lstlisting} [ numbers=none ]
+#define CINCO 5
+\end{lstlisting}
+
+Se puede trabajar con \texttt{CINCO} dentro del flujo del programa, teniendo la certeza de que se está trabajando con el número \texttt{5}, por ejemplo como se muestra en el Código \ref{lst:uso-constantes}.
+
+\begin{lstlisting}[
+    caption={Uso básico de constantes.},
+    label={lst:uso-constantes},
+]
+int main() {
+    int arreglo[CINCO !1!@]; 
+    int i;
+    for(i = 0; i < CINCO !2!@; i++)
+       scanf("%d",&arreglo[i]);
+    printf("El arreglo tiene %d elementos:\n",CINCO !3!@);
+    for(i = 1; i <= CINCO !4!@; i++)
+       printf("Elemento %d/%d:\t%d\n",i,CINCO !5!@,arreglo[i]);
+    return 0;
+}
+\end{lstlisting}
+
+Si donde se usa una constante bien podría escribirse el valor que esa almacena, ¿en qué contexto el programador decide utilizar constantes?
+
+La primer justificación es que \textbf{encapsula} un contexto, concepto que es muy importante cuando se está desarrollando. Tomemos como ejemplo el Código \ref{lst:uso-constantes}, de querer cambiar el tamaño del arreglo, cambiar simplemente la línea de código 2 por \code{int arreglo[10];} no bastaría, si bien ya \textit{cambió el tamaño del arreglo}, la lógica del programa también debe sufrir cambios, de otra forma, estarías trabajando sobre un tamaño incompleto o insuficiente (si se cambia a algo mayor que cinco, o menor que cinco). ¿Cuántas líneas entonces es necesario cambiar para que la lógica funcione? Para el caso, cinco: \lstmark{1}, \lstmark{2}, \lstmark{3}, \lstmark{4} y \lstmark{5}. Número que puede indefinirse conforme el proyecto crece. Por eso mejor encapsular todos los usos de ese contexto en un solo identificador, y cambiar el valor de dicho identificador. Así, si en lugar de \code{\#define CINCO 5} defines \code{\# CINCO 10}, toda la lógica sigue funcionando de manera correcta después de un solo cambio. Para dicho caso, sería mejor cambiar el nombre del identificador a algo más descriptivo.
+
+El caso descrito tiene sus matices, es muy común verse y hacerse así sobre todo en \textit{driver programs} donde el programador modifica y ejecuta constantemente el código para probar y ver ciertos efectos. La forma correcta de resolver esto sería con una variable leída por el usuario y trabajar el arreglo con memoria dinámica.\newline
+
+Las constantes, no obstante, encuentran su uso en conceptos que, como lo indica su nombre, jamás van a cambiar: constantes matemáticas, expresión de limitaciones de hardware, materialización de reglas de negocio\dots Por ejemplo, retomemos el ejemplo anterior que, como se explicó, de manera correcta debe ser un arreglo cuyo tamaño decida el usuario. Aún así, se establecerán ciertas restricciones para el usuario: no puede escoger un tamaño nulo, ni negativo, y se quiere restringir para que no ingrese números exageradamente grandes. Estas restricciones o \textbf{reglas de negocio} sí pueden entenderse como cosas que no van a cambiar \textbf{a lo largo de la ejecución del programa} y por ende, es conveniente ponerlas como constantes, el ejemplo de esto se puede ver en el programa completo del Código \ref{lst:uso-correcto-constantes}.
+
+\begin{lstlisting}[
+    caption={Uso integrado de constantes en un programa completo.},
+    label={lst:uso-correcto-constantes},
+]
+#include <stdio.h>
+#include <stdlib.h>
+#define MAX_TAM 1000
+#define MIN_MAN 1
+int main() {
+    int n, i;
+    int *arreglo;
+    printf("¿De qué tamaño quieres que sea el arreglo?\t");
+    scanf("%d",&n);
+    if( n < MIN_TAM || n > MAX_TAM ) { !1!@
+        printf("Error: El tamaño del arreglo no se encuentra en el rango válido.\n");
+        return 1;
+    }
+    arreglo = malloc(sizeof(int)*n);
+    printf("Ahora dame los elementos del arreglo.\n\n");
+    for(i = 0; i < n; i++) {
+        printf("Dame el elemento %i:\t",i+1);
+        scanf("%d",&arreglo[i]);    
+    }
+    printf("El arreglo tiene %d elementos:\n",n);
+    for(i = 1; i <= n; i++)
+       printf("Elemento %d/%d:\t%d\n",i,n,arreglo[i]);
+    return 0;
+}
+\end{lstlisting}
+
+\subsection{Directivas de preprocesamiento}
+
+La sintaxis con la que se definieron las constantes puede llamar la atención, pues difiere a la gran mayoría de elementos vistos en el curso: no termina con punto y coma, tiene integrado el uso del numeral (\#), cosa que solo se había visto al momento de importar bibliotecas, coincidencia que sí guarda cierta relación.
+
+Como se vio en el Tema 2.4.1, los numerales indican el uso de \textbf{directivas de preprocesamiento}, es decir, cosas que se deben sustituir por código en C extendido cuando el compilador pasa por esta etapa. Ya que se quiere \textbf{definir} una directiva de preprocesamiento, se deben indicar dos cosas: qué se quiere sustituir, y por qué cosa se quiere sustituir, ambas cosas que se pueden ver en la sintaxis puesta antes para las constantes (identificador y valor). Esto significa que en el momento de preprocesar, cada vez que el compilador encuentre el identificador, en el código C extendido resultante estará, literalmente, el valor especificado.
+
+Este uso de las directivas de preoprocesamiento es bastante utilizado dentro de la definición de bibliotecas en C, aún así, se reconoce que su naturaleza si bien es algo cruda, también es muy útil, razón por la cual en lenguajes modernos se retoma constantemente la idea de definir constantes con mecanismos más seguros.
+
+\section{Proyectos multiarchivo}
+
+Conforme los programas crecen en tamaño y complejidad, mantener todo el código en un solo archivo se vuelve problemático: el archivo se hace difícil de leer, las funciones se mezclan sin orden lógico, y un cambio en una parte obliga a recompilar todo. Para resolver esto, C permite dividir un programa en varios archivos fuente que se compilan por separado y luego se enlazan en un único ejecutable. Esta sección explica los mecanismos que hacen esto posible y los patrones de organización asociados.
+
+\subsection{La separación entre archivos \texttt{.h} y \texttt{.c}}
+
+La convención en C es dividir cada ``módulo lógico'' en dos archivos: uno con extensión \texttt{.h} (de \textit{header}) que contiene las \textbf{declaraciones} (qué funciones existen, qué tipos reciben y devuelven), y otro con extensión \texttt{.c} que contiene las \textbf{definiciones} (el código de esas funciones). El archivo \texttt{.h} es lo que otros archivos \textit{incluyen} para usar el módulo; el archivo \texttt{.c} es lo que el compilador traduce a código de máquina.
+
+\splitpar{
+Piénsalo como el índice y los capítulos de un libro: el índice (el archivo \texttt{.h}) dice qué capítulos hay y en qué página empieza cada uno, sin contar el contenido; los capítulos (el archivo \texttt{.c}) tienen el contenido real. Un lector que quiere consultar el libro mira el índice para encontrar el capítulo que le interesa, y luego va a ese capítulo a leer el contenido. Del mismo modo, un archivo \texttt{.c} que quiere usar las funciones de un módulo incluye su \texttt{.h} para saber qué funciones existen y cómo se llaman, y luego el enlazador se encarga de conectarlo con las definiciones reales.
+}{
+Técnicamente, el archivo \texttt{.h} contiene los \textbf{prototipos} de las funciones (su firma: nombre, tipos de parámetros, tipo de retorno) y las declaraciones de tipos o constantes que el módulo expone al exterior. El archivo \texttt{.c} contiene las implementaciones de esas funciones, más los \texttt{\#include} necesarios (incluido el \texttt{.h} del propio módulo). Esta separación permite que un módulo sea usado por varios archivos \texttt{.c} sin duplicar las declaraciones de las funciones, y que cambiar la implementación de una función no obligue a recompilar a los usuarios del módulo (sólo se recompila el \texttt{.c} del módulo).
+}
+
+\subsection{Include guards}
+
+Si un archivo \texttt{.h} se incluye más de una vez en el mismo \texttt{.c} (directamente, o a través de otros \texttt{.h} que también lo incluyen), las declaraciones se duplican, y el compilador las marca como error. Para evitar esto, cada \texttt{.h} debe protegerse con un \textbf{include guard}: una pareja de directivas que hace que el contenido del archivo se procese sólo la primera vez. El Código \ref{...} muestra el patrón estándar.
+
+\begin{lstlisting}[
+    caption={Include guard estándar al inicio y al final de un archivo \texttt{.h}.},
+    label={lst:ej-multiarchivo-header},
+]
+#ifndef MATH_UTILS_H
+#define MATH_UTILS_H
+
+int suma(int a, int b);
+int resta(int a, int b);
+int doble(int x);
+
+#endif
+\end{lstlisting}
+
+En el Código \ref{...}, la primera vez que el preprocesador ve \texttt{MATH\_UTILS\_H}, la directiva \texttt{\#ifndef} (del inglés \textit{if not defined}) es verdadera y entra al bloque: procesa las declaraciones y registra \texttt{MATH\_UTILS\_H} con \texttt{\#define}. En inclusiones posteriores, \texttt{MATH\_UTILS\_H} ya está definido, la condición \texttt{\#ifndef} es falsa, y todo el bloque (incluidas las declaraciones) se salta. El nombre del identificador (\texttt{MATH\_UTILS\_H}) debe ser único por archivo; por convención se usa el nombre del archivo en mayúsculas con los puntos reemplazados por guiones bajos.
+
+\begin{note}
+El patrón \texttt{\#ifndef}/\texttt{\#define}/\texttt{\#endif} es la forma más común de include guard, pero no la única. C estándar (a partir de C23) introdujo \texttt{\#pragma once}, una directiva que cumple la misma función en una sola línea. Sin embargo, como no todos los compiladores la soportan todavía, el patrón tradicional sigue siendo el más seguro y portable, y el que se usa en la gran mayoría de proyectos en C.
+\end{note}
+
+\subsection{Compilación separada y enlazado}
+
+El proceso de pasar de varios archivos \texttt{.c} a un ejecutable tiene tres etapas bien diferenciadas, que el comando \texttt{gcc} puede ejecutar por separado o todas juntas. Cada archivo \texttt{.c} se compila de forma independiente a un archivo de objeto (\texttt{.o}), y luego un programa especial llamado \textbf{enlazador} (\textit{linker}) toma todos los objetos y los combina en un único ejecutable, resolviendo las referencias cruzadas entre archivos.
+
+\begin{lstlisting}[
+    caption={Compilación separada y enlazado manual de un proyecto multiarchivo.},
+    label={lst:ej-multiarchivo-compilacion},
+]
+# Compilar cada archivo .c a un archivo .o
+gcc -c math_utils.c -o math_utils.o
+gcc -c main.c       -o main.o
+
+# Enlazar los archivos .o en un ejecutable
+gcc math_utils.o main.o -o programa
+
+# Forma equivalente: el compilador hace todo en un solo paso
+gcc main.c math_utils.c -o programa
+\end{lstlisting}
+
+El Código \ref{...} muestra las dos formas de obtener el mismo resultado. En la primera, cada archivo se compila por separado (con la opción \texttt{-c}, que indica ``solo compila, no enlaces''), produciendo los objetos \texttt{math\_utils.o} y \texttt{main.o}; luego, una segunda invocación de \texttt{gcc} con los dos objetos (sin \texttt{-c}) los enlaza en el ejecutable \texttt{programa}. La segunda forma es equivalente pero más corta: \texttt{gcc} detecta que recibe dos archivos \texttt{.c}, los compila a objetos internamente, y luego los enlaza, todo en un solo paso.
+
+\begin{important}
+El orden de los argumentos en la línea de enlazado \textbf{sí importa} para bibliotecas (como se verá en la siguiente sección), pero no para archivos \texttt{.o} comunes como los del Código \ref{...}. Una biblioteca \texttt{-lfoo} sólo resuelve símbolos que aparecieron en archivos que la preceden en la línea de comandos; por eso las bibliotecas suelen pasarse al final. Para los ejemplos de este tema, donde no hay bibliotecas, el orden entre los \texttt{.o} no es relevante.
+\end{important}
+
+\subsection{Ejemplo completo: el proyecto ``math\_utils''}
+
+Para ver las piezas en conjunto, el Código \ref{...} muestra un proyecto mínimo dividido en tres archivos. El \texttt{.h} declara las funciones; el \texttt{.c} del módulo las implementa; el \texttt{.c} principal las usa. Una vez escritos los tres archivos, basta el segundo comando del Código \ref{...} para producir el ejecutable.
+
+\begin{lstlisting}[
+    caption={Implementación del módulo \texttt{math\_utils} en su archivo \texttt{.c} correspondiente.},
+    label={lst:ej-multiarchivo-implementacion},
+]
+#include "math_utils.h"
+
+int suma(int a, int b) {
+    return a + b;
+}
+
+int resta(int a, int b) {
+    return a - b;
+}
+
+int doble(int x) {
+    return x * 2;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[
+    caption={Programa principal que usa las funciones de \texttt{math\_utils} mediante su \texttt{.h}.},
+    label={lst:ej-multiarchivo-main},
+]
+#include <stdio.h>
+#include "math_utils.h"
+
+int main() {
+    int x = 5, y = 3;
+
+    printf("%d + %d = %d\n", x, y, suma(x, y));
+    printf("%d - %d = %d\n", x, y, resta(x, y));
+    printf("2 * %d = %d\n", x, doble(x));
+
+    return 0;
+}
+\end{lstlisting}
+
+El Código \ref{...} (math\_utils.h) y los Códigos \ref{...} y \ref{...} (math\_utils.c y main.c) forman un proyecto completo. El archivo \texttt{main.c} incluye \texttt{math\_utils.h} con la sintaxis \texttt{\#include "math\_utils.h"} (con comillas, no con ángulos), porque el archivo está en el directorio actual, no en las rutas estándar del sistema. La compilación (\texttt{gcc main.c math\_utils.c -o programa}) genera un único ejecutable, \texttt{programa}, que imprime los resultados de las operaciones.
+
+\section{Bibliotecas propias}
+
+\section{Buenas prácticas de programación}
+
+\section{Operadores a nivel de bits}
+
+\section{Comentarios de documentación}
+
+\section{Lectura y escritura de archivos}
+
+\section{Bibliotecas de uso conveniente}
+
+\section{Generación de números pseudo-aleatorios}
+
+\end{document}

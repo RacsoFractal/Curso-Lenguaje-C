@@ -1,0 +1,472 @@
+\documentclass{article}
+
+\input{config/preamble}
+\newcommand{\doctitle}{\topicnumber. Tipos de datos abstractos}
+\input{config/header}
+
+\begin{document}
+\newcommand{\topicnumber}{2}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+Hasta ahora, a todos los tipos de datos que el estudiante conoce nos hemos referido como \textit{primitivos}. Los tipos de dato primitivos se definen como aquellos que ya vienen integrados listos para usar en el lenguaje y que son atómicos, es decir, no están compuestos por otros tipos de datos. Es decir, se puede pensar en ellos como indivisibles y, a fin de cuentas, el bloque más básico dentro de la construcción de programas.
+
+En general, los tipos de datos primitivos se aseguran de cumplir con ciertas características:
+
+\begin{itemize}
+    \item Son \textbf{simples}, representan un único valor a la vez.
+    \item Tienen \textbf{soporte nativo}, es decir, el compilador o intérprete del lenguaje entiende cómo procesarlos, qué operaciones matemáticas o lógicas aplican sobre ellos y cuánta memoria ocupan.
+    \item Tienen un \textbf{almacenamiento directo}, es decir, se almacenan directamente en el \textit{stack} (como se verá en el Tema 9) porque tienen un tamaño fijo y predecible.
+\end{itemize}
+
+Sin embargo, para programas extensos y soluciones complejas los datos primitivos se quedan incompletos. Entre los datos que un programa maneja suelen existir agrupaciones naturales: un estudiante tiene nombre, edad y promedio; un punto en el plano tiene coordenadas \textit{x} e \textit{y}; una fecha tiene día, mes y año. Los tipos primitivos del lenguaje permiten representar cada dato por separado, pero no la relación entre ellos. Para eso, C ofrece los tipos de dato \textbf{estructura} (\texttt{struct}), que permiten agrupar varios campos de tipos distintos bajo un mismo nombre.\\
+
+\splitpar{
+Pensemos en los datos primitivos como objetos sencillos: una botella, un bolígrafo, una libreta, un celular. Sirven para lo que sirven y no tiene sentido pensar en ellos, por propósito, como las partes de las que se componen. Ahora pensemos en contenedores de dichos objetos, por ejemplo, una estuchera almacena útiles: lápices, gomas de borrar, sacapuntas, bolígrafos. La estuchera sigue siendo un objeto en sí mismo, pero también tiene sentido pensar en las partes que guarda (los útiles). Vayamos un paso más allá, pensemos en una mochila: una mochila es un objeto, además contiene otros objetos como libretas, libros y estucheras (otro objeto que, a su vez, contiene más objetos).
+
+Por definición, tiene sentido pensar en los objetos como piezas útiles y tenerlas identificadas. Ahora pensemos en las mochilas, las mochilas si bien son un objeto, almacenan más objetos, lo que significa que hay que saber identificar la mochila que se usa, pero también cada uno de los objetos que contiene dicha mochila.
+
+En lugar de ir a la escuela con todos los objetos desperdigamos y pensar en ellos individualmente como ``Libreta'', ``Libro'', ``Botella'', ``Computadora'', para el propósito de viajar a la escuela conviene agruparlos todos y pensar en dicho conjunto como ``Mochila''. Identificar a cada uno de manera individual sigue siendo posible, de hecho, es más sencillo saber que están en la mochila para la escuela que literalmente en cualquier otra parte: ``Libreta en Mochila'', ``Libro en Mochila'', ``Botella en Mochila'', ``Computadora en Mochila'' además de claro, la propia ``Mochila''. ¡Se mantiene mucho mejor el orden!, es más fácil comprender y manipular objetos si se tiene un contexto apropiado de ellos.
+}{
+Un struct es un tipo de dato compuesto que agrupa bajo un mismo identificador a uno o más miembros (llamados \textbf{campos}) de tipos posiblemente \textbf{distintos}. Dichos miembros no son más que más datos (no necesariamente primitivos) que, como de manera habitual, necesitan ser especificados o \textit{declarados} mediante su tipo de dato y un identificador, para acceder a cada miembro debe hacerse referencia primero a la estructura. A partir de esto, cualquier tipo de dato estructura que el estudiante cree recibe el mismo tratamiento que se le ha dado a los tipos de datos primitivos en todo lo que se ha explicado en el curso: tipos de datos son tipos de datos, aunque tengan diferentes características en su definición.
+
+En memoria, los campos se almacenan contiguamente, en el orden en que fueron declarados, y todos juntos forman un bloque cuyo tamaño es la suma de los tamaños de sus miembros (más posiblemente algo de \textit{padding} para alineación). Una vez creado el tipo, se pueden declarar variables de ese tipo, igual que con \texttt{int} o \texttt{float}, con la salvedad de que la palabra \texttt{struct} forma parte de la declaración.
+}
+
+\begin{note}
+    Los tipos de datos con los que se han trabajado hasta ahora (\texttt{int}, \texttt{float}, \texttt{double}, \texttt{char}) aunque primitivos y convenientes para aprender (pues todos los datos primitivos se dividen en las familias de \textit{tipos enteros}, \textit{tipos floatntes} y el tipo void), no son absolutamente todos los datos primitivos del lenguaje C. La lista completa de primitivos es bastante amplia y vienen definidos en distintas bibliotecas, esto tiene que ver con la cercanía de C para trabajar con el hardware con la que está creada el lenguaje.
+\end{note}
+
+\section{Datos abstractos}
+
+En general, un tipo de dato abstracto (TDA) se refiere a un modelo conceptual que define un conjunto de datos y las operaciones que se pueden realizar sobre ellos, \textbf{sin importar cómo estén programados por debajo}, es decir, vistos para el programador como una \textbf{caja negra}. Aunque en este documento nos pondremos del lado de quien implementa estos datos para que otro programador (o nosotros mismos) pueda usarlos como interfaces de alto nivel.
+
+En general, los TDA cumplen con ciertas características:
+
+\begin{itemize}
+    \item \textbf{Abstracción}. Ocultan la complejidad, quien los usa solo necesita conocer las operaciones disponibles, no las líneas de código que explícitamente definen al TDA.
+
+    \item \textbf{Encapsulamiento}. Protegen la información, los datos internos solo pueden ser modificados o consultados mediante las operaciones oficiales del TDA. Si el programador puede alterar directamente la definición, rompe la estructura, la propia idea del TDA pierde sentido y propósito.
+
+    \item \textbf{Independencia} de uso. Si se cambia el código interno, las operaciones del TDA se deberán seguir llamando igual y darán el mismo resultado, de tal forma que el programador ni siquiera se enterará de dicho cambio.
+
+    \item \textbf{Visibilidad}. Los TDA se construyen por el programador o se importan desde una librería específica, al contrario de los primitivos.
+\end{itemize}
+
+Para la creación completa de TDA se necesita de conceptos como \textit{clases}, propios de la \textit{Programación Orientada a Objetos (POO)} que la gran mayoría de lenguajes modernos soporta. Aunque C es un lenguaje procedimental que carece nativamente de dichos conceptos, sí ofrece herramientas suficientes para \textit{simular} este comportamiento y crear TDA muy robustos:
+
+\begin{enumerate}
+    \item Uso de estructuras para agrupar los datos.
+    \item División del código en archivos cabecera (\texttt{.h}) y archivos de implementación (\texttt{.c}) para lograr el encapsulamiento. (De lo que se hablará en el Tema 10)
+\end{enumerate}
+
+\section{Manipulación de estructuras}
+
+La sintaxis para declarar un struct es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+struct nombre {
+    tipo1 campo1;
+    tipo2 campo2;
+    tipo3 campo3;
+    // ... más campos
+};
+\end{lstlisting}
+
+\noindent Donde:
+
+\begin{itemize}
+    \item \texttt{nombre} es el identificador del nuevo tipo.
+    \item Cada \texttt{campo} es una variable con su propio tipo.
+\end{itemize}
+
+El Código \ref{lst:ej-struct-declaracion} muestra la declaración de un struct que representa a un estudiante.
+
+\begin{lstlisting}[
+    caption={Declaración de un tipo de dato \texttt{Estudiante}.},
+    label={lst:ej-struct-declaracion},
+]
+#include <stdio.h>
+#include <string.h>
+
+struct Estudiante !1!@{
+    char nombre[50];
+    int edad;
+    float promedio;
+};
+
+int main() {
+    struct Estudiante e; !2!@
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-declaracion}, \lstmark{1} define un \textbf{nuevo tipo} de dato: el tipo de dato llamado \code{struct Estudiante} con tres campos (\texttt{nombre}, \texttt{edad}, \texttt{promedio}). Esta línea no crea ninguna variable, simplemente introduce el tipo en el programa, igual que \texttt{int} o \texttt{float} son tipos que ya existen sin necesidad de declarar nada. La línea \lstmark{2} sí crea una variable concreta de ese tipo, llamada \texttt{e}, que contiene espacio para un nombre, una edad y un promedio.
+
+\subsection*{Acceso a los miembros}
+
+Una vez declarado un struct, el acceso a sus miembros se hace siempre mediante el operador \textbf{punto} (\texttt{.}): \texttt{variable.campo} accede al valor de ese campo en particular. El Código \ref{lst:ej-struct-acceso} muestra lectura, escritura, y operaciones sobre los miembros.
+
+\begin{lstlisting}[
+    caption={Acceso a los miembros de un struct con el operador punto (\texttt{.}).},
+    label={lst:ej-struct-acceso},
+]
+#include <stdio.h>
+struct Punto {
+    float x;
+    float y;
+};
+int main(){
+    struct Punto p1;
+    struct Punto p2;
+    p1.x = 1.5;
+    p1.y = 2.5;
+    p2.x = p1.x * 2; !1!@
+    p2.y = p1.y * 2;
+    printf("p1 = (%.2f, %.2f)\n", p1.x, p1.y);
+    printf("p2 = (%.2f, %.2f)\n", p2.x, p2.y);
+    float distancia_cuadrada = (p1.x - p2.x) * (p1.x - p2.x) + (p1.y - p2.y) * (p1.y - p2.y);
+    printf("Distancia cuadrada = %.2f\n", distancia_cuadrada);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-acceso}, \texttt{p1} y \texttt{p2} son dos variables de tipo \texttt{struct Punto}, cada una con sus propios campos \texttt{x} e \texttt{y}. La asignación \code{p2.x = p1.x * 2;} (\lstmark{1}) lee el valor de \code{p1.x} (\texttt{1.5}), lo multiplica por \texttt{2}, y guarda el resultado en \code{p2.x} (\texttt{3.0}). Lo mismo se hace con \texttt{y}. Las operaciones siguientes (\texttt{printf}, \texttt{distancia\_cuadrada}) leen los miembros como si fueran variables de cualquier tipo, lo que permite usarlos en expresiones.
+
+\subsection*{Inicialización}
+
+Un struct se puede inicializar al momento de declararlo, igual que un arreglo, usando llaves y los valores de los campos en el orden en que fueron declarados. El Código \ref{lst:ej-struct-inicializacion} muestra la inicialización de una variable de estructuras de tipo \texttt{Estudiante} de \texttt{Punto} (Definidos en Códigos \ref{lst:ej-struct-declaracion} y \ref{lst:ej-struct-acceso}).
+
+\begin{lstlisting}[
+    caption={Inicialización de structs al momento de la declaración.},
+    label={lst:ej-struct-inicializacion},
+]
+struct Estudiante e1 = {"Ana", 20, 9.5};
+struct Punto p1 = {1.5, 2.5};
+struct Punto p2 = {0.0, 0.0};
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-inicializacion}, los valores se asignan a los campos en el orden en que fueron declarados: para \texttt{Estudiante}, el primer valor es para \texttt{nombre} (\texttt{"Ana"}), el segundo para \texttt{edad} (\texttt{20}), y el tercero para \texttt{promedio} (\texttt{9.5}). Para \texttt{Punto}, el primer valor es \texttt{x} y el segundo \texttt{y}. Si la cantidad de valores no coincide con la cantidad de campos, el programa compila pero el resultado queda indefinido o los campos sobrantes quedan sin inicializar.
+
+\subsection*{Asignación entre structs}
+
+Cuando dos variables son del mismo tipo de struct, se pueden asignar una a otra directamente, lo que hace esto en verdad es copiar todos los miembros de una en otra, miembro por miembro. El Código \ref{lst:ej-struct-asignacion} muestra esta asignación.
+
+\begin{lstlisting}[
+    caption={Asignación entre structs del mismo tipo: copia miembro a miembro.},
+    label={lst:ej-struct-asignacion},
+]
+struct Punto p1 = {1.5, 2.5};
+struct Punto p2;
+p2 = p1;!1!@
+p1.x = 100.0;
+printf("p1 = (%.2f, %.2f)\n", p1.x, p1.y);
+printf("p2 = (%.2f, %.2f)\n", p2.x, p2.y);
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-asignacion}, \lstmark{1} copia todos los miembros de \texttt{p1} en \texttt{p2}: tras la asignación, \texttt{p2.x} vale \texttt{1.5} y \texttt{p2.y} vale \texttt{2.5}. La línea \texttt{p1.x = 100.0;} modifica \texttt{p1.x} después de la copia, pero \texttt{p2.x} sigue valiendo \texttt{1.5}: la asignación es por \textbf{valor}, igual que en el caso de las variables primitivas, y los dos structs quedan independientes en memoria.
+
+\begin{important}
+    La asignación entre structs hace una copia \textbf{memberwise} (miembro por miembro). Para structs que sólo contienen tipos primitivos o arreglos planos, esta copia es predecible y suficiente. Para structs que contienen apuntadores (que se cubren en una sección posterior), la copia memberwise copia las direcciones, no los datos apuntados, lo que puede generar situaciones de \textit{aliasing}: dos structs ``apuntando'' al mismo bloque de memoria. Por ahora, mientras los structs sólo contengan tipos primitivos y arreglos, la copia por valor funciona como se espera.
+\end{important}
+
+\subsection*{Arreglos de structs}
+
+Los structs se pueden combinar con arreglos para representar colecciones de registros del mismo tipo. El Código \ref{lst:ej-struct-arreglo} muestra la declaración y un recorrido básico de un arreglo de structs.
+
+\begin{lstlisting}[
+    caption={Arreglo de structs \texttt{Estudiante}: declaración, asignación por índice y recorrido.},
+    label={lst:ej-struct-arreglo},
+]
+#include<stdio.h>
+struct Estudiante {
+    char nombre[50];
+    int edad;
+    float promedio;
+};
+int main(){}
+    struct Estudiante grupo[30];
+    grupo[0] = (struct Estudiante){"Ana", 20, 9.5};!1!@
+    grupo[1] = (struct Estudiante){"Pedro", 22, 8.0};!1!@
+    grupo[2] = (struct Estudiante){"Lucía", 19, 9.8};!1!@
+    for (int i = 0; i < 3; i++)
+        printf("%s: %d años, promedio %.2f\n", grupo[i].nombre, grupo[i].edad, grupo[i].promedio);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-arreglo}, \texttt{grupo} es un arreglo de 30 elementos del tipo \texttt{Estudiante}. Cada elemento \code{grupo[i]} es un struct completo, y se accede a sus miembros como en cualquier otra variable: \code{grupo[i].edad} es la edad del estudiante en la posición \texttt{i}. El cast \lstmark{1}: \code{(struct Estudiante)\{...\}}, que aparece en C99 le indica al compilador que el inicializador entre llaves corresponde a un struct, y se vuelve innecesario a partir de C99 cuando el contexto ya tiene tipo: una asignación simple \code{grupo[0] = \{...\}} funciona si el lado derecho tiene el tipo correcto, pero al usar un inicializador entre llaves en la misma línea de declaración, el cast evita ambigüedades en compiladores estrictos.
+
+\subsection*{Paso de structs a funciones}
+
+Cuando un struct se pasa como argumento a una función, el mecanismo es el mismo que para los tipos primitivos: se hace una \textbf{copia} del struct completo y se asigna al parámetro. El Código \ref{lst:ej-struct-funcion} muestra una función que recibe un struct por valor.
+
+\begin{lstlisting}[
+    caption={Paso de un struct por valor a una función: la función recibe una copia.},
+    label={lst:ej-struct-funcion},
+]
+#include <stdio.h>
+struct Punto {
+    float x;
+    float y;
+};
+void imprimir(struct Punto p) {
+    printf("(%.2f, %.2f)\n", p.x, p.y);
+}
+int main() {
+    struct Punto origen = {0.0, 0.0};
+    imprimir(origen);
+    imprimir((struct Punto){3.0, 4.0});
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-funcion}, la función \texttt{imprimir} recibe un parámetro \texttt{struct Punto p}: al llamarla con \texttt{imprimir(origen)}, se copia todo el struct \texttt{origen} en \texttt{p}, y la función trabaja con esa copia. La segunda llamada, \texttt{imprimir((struct Punto)\{3.0, 4.0\})}, crea un struct ``anónimo'' con los valores \texttt{(3.0, 4.0)} y lo pasa directamente, sin asignarlo a una variable intermedia.
+
+\begin{important}
+    Pasar structs por valor puede ser ineficiente cuando el struct es grande: copiar muchos bytes sólo para que la función lea algunos campos. La forma estándar de evitarlo es pasar un \textbf{apuntador} al struct, en lugar del struct completo, y acceder a los miembros a través del operador flecha (\texttt{->}).
+\end{important}
+
+\section{Alias para tipos de datos}
+
+En la sección anterior se especificó que declarar una variable de tipo \texttt{struct Estudiante} requería escribir \texttt{struct} cada vez. Hay un mecanismo del lenguaje que elimina esa y otras verbosidades: \texttt{typedef}, que sirve para asignar un \textbf{nombre nuevo} (un alias) a un tipo de dato ya existente.\\
+
+\splitpar{
+Un typedef es como un apodo: si una persona se llama formalmente ``Carlos Alberto Pérez López'' y todo el mundo la conoce como ``Carlitos'', ``Carlitos'' no es un nombre nuevo, es otra forma de referirse a la misma persona, cuando las personas digan en su vida diaria ``Carlitos'', sabrán que están refiriéndose a ``Carlos Alberto Pérez López'' sin necesidad de decir su nombre completo, haciéndolo fácil, rápido y cómodo de decir.
+}{
+Lo que hace \texttt{typedef} es introducir un \textbf{alias}: un nombre adicional que se refiere exactamente al mismo tipo. Una vez declarado el alias, las dos formas son intercambiables, es decir, cualquier expresión que use uno acepta el otro. El compilador no distingue entre el nombre ``original'' y el alias, porque para él son el mismo tipo. Esto significa que un typedef no crea un tipo nuevo (no se puede, por ejemplo, sobrecargar funciones en función del alias), sólo ofrece una forma más corta o más legible y cómoda de escribir el mismo tipo.
+}
+
+La sintaxis de \texttt{typedef} es la de una declaración de variable normal, con la palabra \texttt{typedef} al principio:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+typedef tipo_existente nuevo_nombre;
+\end{lstlisting}
+
+\noindent La declaración se lee como ``\texttt{nuevo\_nombre} es ahora un alias de \texttt{tipo\_existente}''. El Código \ref{lst:ej-typedef-basico} muestra los usos más simples.
+
+\begin{lstlisting}[
+    caption={Usos básicos de \texttt{typedef} con tipos primitivos.},
+    label={lst:ej-typedef-basico},
+]
+typedef int Entero;
+typedef float Real;
+typedef char Caracter;
+Entero edad = 20;
+Real pi = 3.14159f;
+Caracter inicial = 'A';
+\end{lstlisting}
+
+En el Código \ref{lst:ej-typedef-basico}, las líneas que empiezan con \texttt{typedef} introducen tres alias: a partir de ellas, \texttt{Entero} es equivalente a \texttt{int}, \texttt{Real} a \texttt{float}, y \texttt{Caracter} a \texttt{char}. Las variables declaradas a continuación pueden usar indistintamente el nombre ``original'' o el alias, sin que el programa note la diferencia. Los alias siguen las mismas reglas que cualquier identificador (carácter inicial, sin palabras reservadas, etc.), y por convención suelen escribirse en mayúsculas o en \texttt{PascalCase} para distinguirlos a simple vista de los nombres de variables.\\
+
+El uso más extendido de \texttt{typedef} en C es eliminar la palabra \texttt{struct} de la declaración de variables. En el Código \ref{lst:ej-typedef-struct} se puede ver la diferencia entre declarar un struct con y sin typedef.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.46\textwidth}
+\begin{lstlisting}[
+    xleftmargin=0pt,
+    xrightmargin=0pt,
+    basicstyle = \ttfamily\upshape\footnotesize\color{code@fg},
+]
+struct Estudiante {
+    char nombre[50];
+    int edad;
+    float promedio;
+};
+int main() {
+    struct Estudiante e1;
+    strcpy(e1.nombre, "Ana");
+    e1.edad = 20;
+    e1.promedio = 9.5;
+    printf("Sin typedef: %s, %d años, %.2f\n", e1.nombre, e1.edad, e1.promedio);
+    return 0;
+}
+\end{lstlisting}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.46\textwidth}
+\begin{lstlisting}[
+    xleftmargin=0pt,
+    xrightmargin=0pt,
+    basicstyle = \ttfamily\upshape\footnotesize\color{code@fg},
+]
+typedef struct Estudiante {
+    char nombre[50];
+    int edad;
+    float promedio;
+} Estudiante;
+int main() {
+    Estudiante e1;
+    strcpy(e1.nombre, "Ana");
+    e1.edad = 20;
+    e1.promedio = 9.5;
+    printf("Con typedef: %s, %d años, %.2f\n", e1.nombre, e1.edad, e1.promedio);
+    return 0;
+}
+\end{lstlisting}
+    \end{minipage}
+    \captionof{lstlisting}{Declaración de variables de tipo struct, con y sin el uso de \texttt{typedef}.}
+    \label{lst:ej-typedef-struct}
+\end{figure}
+
+En el Código \ref{lst:ej-typedef-struct}, la diferencia está en la línea que define el struct: al añadir \texttt{typedef} al principio, se introduce \texttt{Estudiante} como alias del tipo. La variable \texttt{e1} se declara ahora con solo \code{Estudiante e1;}, sin la palabra \texttt{struct} (que se sigue usando sólo en la línea de la definición). El resto del programa queda exactamente igual.
+
+\begin{note}
+    El patrón de declarar la estructura con alias de la forma \code{typedef struct id \{...\} id} puede escribirse también con un \texttt{typedef} que no lleva nombre de struct: \code{typedef struct \{...\} id;}. Esta forma es ligeramente más corta, pero tiene la limitación de que \texttt{struct id} ya no puede usarse más (solo \texttt{id}), pues como tal nunca se creó ese tipo de dato, solo se le asigna el alias a la estructura anónima definida como \texttt{\{...\}}. Si se prevé que el struct pueda referenciarse a sí mismo se necesita la forma con nombre.
+\end{note}
+
+\subsection*{\texttt{typedef} para apuntadores}
+
+En C, la declaración de apuntadores tiene un detalle conocido: el asterisco se asocia a la \textbf{variable}, no al \texttt{tipo}. Esto significa que una declaración aparentemente inocente como \texttt{int *p1, p2;} no declara dos apuntadores: \texttt{p1} sí lo es, pero \texttt{p2} es simplemente un \texttt{int}. La solución idiomática en C es introducir un alias para el tipo apuntador, y declarar las variables a partir de él. El Código \ref{lst:ej-typedef-apuntador} muestra el problema y la solución.
+
+\begin{lstlisting}[
+    caption={Forma de declarar varios apuntadores en la misma línea.},
+    label={lst:ej-typedef-apuntador},
+]
+#include <stdio.h>
+typedef int *EnteroPtr;
+int main() {
+    EnteroPtr p1, p2;!1!@
+    int *q1, q2;!2!@
+    p1 = NULL;
+    p2 = NULL;
+    q1 = NULL;
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-typedef-apuntador}, \lstmark{1} declara dos apuntadores a \texttt{int} correctamente: \texttt{p1} y \texttt{p2} son ambos del tipo \texttt{EnteroPtr} (que es alias de \code{int *}). En cambio, \lstmark{2} declara \texttt{q1} como apuntador pero \texttt{q2} como simple \texttt{int}, porque el asterisco se asocia a la primera variable. Con \texttt{typedef}, la trampa desaparece, y todas las variables declaradas a partir del alias son del tipo correcto.
+
+\subsection*{\texttt{typedef} para arreglos y otros usos}
+
+El patrón de \texttt{typedef} se aplica a cualquier tipo, no sólo a los primitivos o a los structs. El Código \ref{lst:ej-typedef-arreglo} muestra dos usos adicionales: arreglos y tipos de tamaño fijo.
+
+\begin{lstlisting}[
+    caption={Otros usos de \texttt{typedef}: arreglos y tipos de tamaño fijo.},
+    label={lst:ej-typedef-arreglo},
+]
+typedef int Vector[10];
+typedef unsigned char Byte;
+typedef unsigned int Uint32;
+int main() {
+    Vector v = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
+    Byte b = 0xFF;
+    Uint32 contador = 0;
+    printf("v[0] = %d, v[9] = %d\n", v[0], v[9]);
+    printf("Byte b = 0x%02X\n", b);
+    printf("Uint32 contador = %u\n", contador);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-typedef-arreglo}, \texttt{Vector} es un alias para ``arreglo de 10 enteros'': \code{Vector v;} declara \texttt{v} como \texttt{int v[10]}. Los alias \texttt{Byte} (\texttt{unsigned char}) y \texttt{Uint32} (\texttt{unsigned int}) no cambian el tipo subyacente, pero hacen explícito el tamaño y la intención: cuando se lee \texttt{Uint32} en el código, es claro que se espera un entero sin signo de exactamente 32 bits, mientras que \texttt{unsigned int} podría tener cualquier tamaño según la plataforma. Este patrón es la base de tipos como \texttt{size\_t}, \texttt{int32\_t} o \texttt{uint64\_t} que se usan en programas portables.
+
+\section{Miembros de estructuras como apuntadores}
+
+Las dos secciones anteriores mostraron cómo declarar structs y cómo usar \texttt{typedef} para reducir la verbosidad. Lo que ninguna de las dos ha cubierto todavía es qué pasa cuando uno de los miembros de un struct \textbf{es, a su vez, un apuntador}. Este caso es especialmente importante: structs con campos que son apuntadores son la base de las estructuras de datos dinámicas y construcción de TDA.
+
+\subsection{El operador flecha (\texttt{->})}
+
+Cuando se tiene un apuntador a un struct, acceder a sus miembros con la sintaxis de punto (\code{(*p).campo}) resulta engorroso y propenso a errores: hay que recordar los paréntesis alrededor de \texttt{*p}, y la sintaxis no es muy legible. Por eso, el lenguaje ofrece un operador abreviado, la flecha (\texttt{->}), que combina la indirección del apuntador con el acceso al miembro en un solo símbolo, el operador \texttt{->} toma un apuntador a struct por la izquierda y un nombre de campo por la derecha, y es \textbf{sintácticamente equivalente} a \texttt{(*ptr).campo} sin los paréntesis. Se introdujo precisamente para hacer más legible el patrón común de ``tengo un apuntador, dame este campo'': en lugar de \texttt{(*p).edad}, se escribe \texttt{p->edad}, y el código queda más corto y más fácil de leer. El Código \ref{lst:ej-struct-flecha} muestra ambos estilos en paralelo, para apreciar la equivalencia.
+
+\begin{lstlisting}[
+    caption={Operador flecha (\texttt{->}) como abreviación de \texttt{(*p).campo}.},
+    label={lst:ej-struct-flecha},
+]
+typedef struct Punto {
+    float x;
+    float y;
+} Punto;
+int main() {
+    Punto p1 = {1.0, 2.0};
+    Punto *p = &p1;
+    printf("p->x   = %.2f\n", p->x);
+    printf("(*p).x = %.2f\n", (*p).x);
+    printf("p->y   = %.2f\n", p->y);
+    p->x = 10.0;
+    printf("Después de p->x = 10.0: p1.x = %.2f\n", p1.x);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-flecha}, las dos primeras lecturas imprimen lo mismo: \texttt{p->x} y \texttt{(*p).x} son formas equivalentes de acceder al campo \texttt{x} a través del apuntador \texttt{p}. La asignación \texttt{p->x = 10.0;} modifica el campo al que \texttt{p} apunta, que es \texttt{p1.x}: tras la asignación, \texttt{p1.x} vale \texttt{10.0}. Esto demuestra que \texttt{p->campo} no solo lee, también escribe: la flecha es una vía directa al campo del struct apuntado.
+
+\subsection*{Paso por referencia de structs a funciones}
+
+El operador \texttt{->} se vuelve especialmente útil cuando un struct se pasa a una función. Como se vio en la sección anterior, pasar un struct \textbf{por valor} copia el struct completo; cuando el struct es grande, eso puede ser ineficiente. La forma idiomática es pasar un \textbf{apuntador} al struct y acceder a sus miembros con \texttt{->}. El Código \ref{lst:ej-struct-puntero-paso} muestra este patrón.
+
+\begin{lstlisting}[
+    caption={Función que recibe un apuntador a struct y usa \texttt{->} para acceder a sus miembros.},
+    label={lst:ej-struct-puntero-paso},
+]
+#include <stdio.h>
+typedef struct Punto {
+    float x;
+    float y;
+} Punto;
+void duplicar(Punto *p!1!@) {
+    p->x *= 2;!2!@
+    p->y *= 2;!3!@
+}
+int main() {
+    Punto p1 = {1.0, 2.0};
+    duplicar(&p1);
+    printf("(%.2f, %.2f)\n", p1.x, p1.y);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-puntero-paso}, la función \texttt{duplicar} recibe \lstmark{1}. Dentro de la función, las líneas \lstmark{2} y \lstmark{3} leen los campos de \texttt{p1} a través del apuntador, los multiplican por dos, y los escriben de vuelta en \texttt{p1}: tras la llamada, \texttt{p1} vale \texttt{(2.0, 4.0)}. Si en lugar de apuntador la función recibiera el struct por valor, tendría su propia copia interna, y las modificaciones no afectarían a \texttt{p1}; con apuntador, la función trabaja directamente sobre la variable del llamador, sin copia. Este es el mismo patrón de paso por referencia que se vio para variables primitivas, aplicado a structs.
+
+\subsection*{Estructuras autorreferenciadas}
+
+Hay un caso especialmente importante de struct con miembro apuntador: cuando el apuntador apunta al \textbf{mismo tipo} de struct. Una estructura así se llama \textbf{autorreferencial}, y es la base de las estructuras de datos dinámicas más usadas en programación. El Código \ref{lst:ej-struct-autoreferencial} muestra el patrón.
+
+\begin{lstlisting}[
+    caption={Struct autorreferencial: cada nodo apunta al siguiente, formando una lista enlazada.},
+    label={lst:ej-struct-autoreferencial},
+]
+#include <stdio.h>
+typedef struct Nodo {
+    int dato;
+    struct Nodo *siguiente; !1!@
+} Nodo;
+int main() {
+    Nodo n1 = {1, NULL};
+    Nodo n2 = {2, NULL};
+    Nodo n3 = {3, NULL};
+    n1.siguiente = &n2; !2!@
+    n2.siguiente = &n3; !3!@
+    Nodo *actual = &n1;
+    while (actual != NULL) {
+        printf("%d ", actual->dato);
+        actual = actual->siguiente;
+    }
+    printf("\n");
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-struct-autoreferencial}, \texttt{Nodo} tiene dos miembros: un entero \texttt{dato} y un apuntador a \texttt{struct Nodo}, llamado \texttt{siguiente}. Es decir, cada \texttt{Nodo} conoce al \texttt{Nodo} que viene después. El \texttt{main} crea tres nodos, los encadena (\lstmark{1} y \lstmark{2}), y luego los recorre con un apuntador auxiliar \texttt{actual} que avanza siguiendo la cadena. El resultado imprime \texttt{1 2 3}, en orden.
+
+La línea clave es la declaración hecha en \lstmark{1} dentro del propio \texttt{struct Nodo}: eso es lo que hace autorreferencial al struct. Sin esa línea, no podría construirse nada que referenciara a otro nodo del mismo tipo. Como se ve en el Código \ref{lst:ej-struct-autoreferencial}, este patrón es la base de las \textbf{listas enlazadas}: encadenar nodos de un solo tipo, cada uno con un apuntador al siguiente, permite construir secuencias de longitud arbitraria sin necesidad de un arreglo de tamaño fijo. Nota, \lstmark{1} no contiene el alias ya que este es reconocido por el compilador una vez se cierra la llave definición de la estructura, por lo que, para ese momento, no conocerá cuál es el tipo \textit{Nodo}.\\
+
+Por último, cuando un struct tiene un miembro apuntador, las precauciones habituales de los apuntadores aplican: hay que verificar que tenga un valor válido (una dirección de un struct existente, o \texttt{NULL}) antes de desreferenciarlo. Esto se vuelve especialmente importante cuando el apuntador viene ``de fuera'' (por ejemplo, como parámetro de una función o como valor leído de un archivo).
+
+\end{document}

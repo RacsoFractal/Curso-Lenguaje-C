@@ -1,0 +1,44 @@
+Notas sobre el curso:
+
+- No hablamos del estándar ISO en tema 2.
+- El nombre del tema 2 se queda corto, al final hablamos sobre todo lo que tiene que ver con C, y no solo con la puesta en marcha del entorno funcional. En general, se podría reestructurar la definición de ese tema y sus subtemas.
+- Reescribir doc. 4. Está hecho sin amor.
+- Hablar de números hexadecimales en tema 3.
+- Hablar sobre el buffer en tema 3.
+- Normalizar la definición de sintaxis (¿una caja especializada?): usar <>, ponerlos en una caja de código sin linenumbres, caption ni label, y después un itemize donde se ponga con monespaciado cada uno de los <> y su significado en lenguaje natural. Se puede poner este formato en el documento de lineamientos, también se puede hacer un estilo completo. La línea siguiente inicia con \noindent. Poner que los <> sean como los format de mi terminal, en un todo gris para que se vea menos, entonces los caracteres de coincidencia exacta se notarán más al verse en el font normal.
+- ¿Entorno estilo terminal para mostrar la salida de códigos?
+- Cambio de nombre de los subtemas del Tema 6. (Se definieron mejor una vez se escribieron los archivos)
+- Mencionar cómo imprimir la cantidad deseada de decimales en números floantes en Tema 3.
+- Mencionar variables gloables en Tema 3.
+- Explicar con una imagen la forma en que se resuelve la call stack para ejemplos de recursividad (Tema 6).
+- Los subtemas del Tema 5 podrían redefinirse de una mejor manera.
+- Hacer las cajas de Nota, Dato curioso, Warning, Importante y Dato histórico elementos flotantes. (Para que se posisionen con la etiqueta H donde sea mejor)
+- Hacer que el doble párrafo también tenga un salto de línea antes de empezar.
+- Las listas (itemize y enumerate) dentro de las cajas puede tener otro formato, que el interlineado sea más chico.
+- Mover la curiosidad de variables iteradores del final de Doc 05, al Doc 04.
+- Cambiar el formato del índice de los documentos de apoyo: las líneas se muestran para las secciones, pero no para las subsecciones. Añadir interlineado entre subsecciones. Reducir interlineado entre secciones.
+- Después del Tema 2, dejamos olvidada la caja de definiciones. Se puede integrar en el resto de temas.
+- Disminuir interlineado entre los items de las listas cuando están dentro de párrafo doble.
+- Complementar con más diagramas de flujo los programas. En específico, todo lo relacionado a estructuras de control (Tema 4).
+- Fue muy notorio durante la explicación del Tema 4 que se necesitaban los diagramas de flujo de los bucles. (Entonces ya existe una justificacioń para ver diagramas de flujo en T1, porque sí los usamos a lo largo del curso como un recurso para explicar)
+- Fue muy notorio durante la explicación del Tema 5 que se necesitó dibujar cómo se ven los registros en memoria, para entender los arreglos. También el dibujo sobre cómo se ve un arreglo ({1,2,3,4,...}) y un arreglo bidimensional después.
+- Checar por cambios en los subtemas del Tema 7. Apuntadores.
+- En general, todo el curso se puede complementar con la bilbiografía y otro recursos. Entonces tendríamos más citas y referencias en todos los documentos sobre libros.
+- Dar el tema 9 (memoria dinámica) antes del 8, pues por el acomodo de las clases se facilita más la conexión entre apuntadores y memoria dinámica que si metiéramos tipos de datos abstractos en la mitad de ellos.
+- Hacer imágenes ilustrativas sobre el uso de apuntadores.
+- Normalizar absolutamente TODO el texto a tercera persona.
+- Hablar del operador sizeof en arreglos (Tema 5), para que ya se conozca al momento de hablar de apuntadores (Tema 7).
+- En arreglos, hacer énfasis en mostrar valores, e **índices**. Y hacer imagen explicativas donde se muestre eso.
+- Hablar de sufijos de tipo (type suffixes).
+- En Tema 5 (subtema strings), hacer énfasis en cómo leerlos: sí scanf con %s, pero también if (fgets(nombre, sizeof(nombre), stdin) != NULL).
+- En Tema 2, poner una sección hablando sobre la historia del lenguaje C, y cómo nació.
+- Establecer un formato general de tablas bonito, no hacerlas todas al azar cuando fuera necesario.
+- Para C intermeadio: trabajar con archivos.
+- Enumeration para C intermedio.
+- Idea para un proyecto final: Apilcación de casino (similar a como se hizo la "Banca Ñu").
+- Podemos hablar de debugging en C intermedio. (asserts)
+- Hacer NUESTRO debugger de forma nativa para todos los programas (y todos los instructores lo tengan).
+- Definir explícitamente los conceptos "tiempo de compilación" y "tiempo de ejecución" en el Tema 3. (Y quitarlo de Tema 10)
+- Hablar de cómo controlar la cantidad de decimales que saca printf con %.nf
+- Sobre sobre el prompt en el Archivo 02 está incompleta. XD
+- Typo fpuede en Archivo 02 (sección enlazado en proceso de compilación).

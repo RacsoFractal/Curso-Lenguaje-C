@@ -1,0 +1,433 @@
+\documentclass{article}
+
+\input{config/preamble}
+\newcommand{\doctitle}{\topicnumber. Funciones}
+\input{config/header}
+
+\begin{document}
+\newcommand{\topicnumber}{6}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+Conforme vamos agregando elementos a nuestra concepción del lenguaje somos capaces de hacer programas cada vez más complejos que, en consecuencia, van creciendo en extensión, lo cual es una consecuencia muy natural. Los sistemas suelen tener miles de líneas de código, y para poder trabajar con sistemas tan grandes es necesario tener organizado el código fuente.
+
+Claramente escribir todo el código del sistema en un único bloque masivo dentro de la función principal no es la mejor forma de hacerlo, de hecho, hacer esto tiene un límite de hasta dónde puedes llegar antes de que sea insostenible. Para evitar esto, es posible encapsular bloques de código fuente según sea conveniente: porque se va a reutilizar muchas veces; para dividir responsabilidades; para abstraer conceptos abstractos; evitar duplicación y repetición innecesaria de código; o por elección del programador.
+
+\section{Definición de funciones}
+
+Una función es un bloque de instrucciones que realiza una tarea concreta y puede ser invocado (\textit{llamado}) desde otros puntos del programa cada vez que se necesite. Para esto, a las funciones se les asigna un identificador.\\
+
+\splitpar{
+Las funciones se remontan bastante al concepto de \textit{análisis} que se vio en Tema 1, pues se necesita tener claro:
+
+\begin{itemize}
+    \item Cuál es el problema que la función va a resolver (cuál es su propósito).
+    \item Especificar una lista de lo que se puede entender como \textit{datos de entrada} que la función necesita para funcionar.
+    \item Identificar cuál es el \textit{dato de salida} que producirá la función.
+    \item El \textit{procedimiento} que va a realizar la función.
+\end{itemize} 
+
+\noindent Y de manera adicional, se le debe dar un nombre.
+}{
+Técnicamente, una función en C es un bloque de \linebreak código con tres componentes: una \textbf{firma} (su nombre, el tipo de valor que devuelve y los parámetros que acepta), un \textbf{cuerpo} (las instrucciones que ejecuta) y un valor de \textbf{retorno} (el resultado que produce). Al definir una función, el programador escribe su firma y su cuerpo; al llamarla, el control de ejecución pasa al cuerpo de la función, y al terminar, el valor de retorno se devuelve al punto de llamada.
+
+Una función se define una sola vez pero se puede llamar tantas veces como se quiera. Esto es lo que hace a las funciones tan útiles: evitan la duplicación de código, lo hacen más fácil de leer, y simplifican el mantenimiento (un cambio en el cuerpo se propaga automáticamente a todos los puntos de llamada).
+}
+
+\subsection{Sintaxis}
+
+En C, una función se declara con la siguiente sintaxis:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+tipo_de_retorno nombre(tipo1 param1, tipo2 param2, ...) {
+    // cuerpo de la función
+    return valor;
+}
+\end{lstlisting}
+
+\noindent donde:
+
+\begin{enumerate}
+    \item \textbf{\texttt{tipo\_de\_retorno}} es el tipo de dato del valor que la función devuelve (\texttt{int}, \texttt{float}, \texttt{char}, etc.). Si no devuelve nada, se escribe \texttt{void}.
+    \item \textbf{\texttt{nombre}} es el identificador de la función, debe cumplir toda las reglas vistas en el Tema 3.
+    \item \textbf{\texttt{param1}, \texttt{param2}, \ldots} son los \textbf{parámetros} que la función acepta: variables que espera recibir, los valores con que se manda a llamar. Si no acepta ninguno, los paréntesis quedan vacíos (como en \texttt{int main()}).
+    \item \textbf{\texttt{cuerpo}} son las instrucciones que la función ejecuta.
+    \item \textbf{\texttt{return valor}} devuelve el control al punto de llamada, entregando \texttt{valor} como resultado. En funciones \texttt{void}, \texttt{return} se usa sin valor (o se omite).
+\end{enumerate}
+
+Una función no se ejecuta sola, necesita ser \textbf{llamada} desde otra parte del programa. El Código \ref{lst:ej-funcion-declaracion} muestra una función sencilla que suma dos números.
+
+\begin{lstlisting}[
+    caption={Definición de una función que suma dos enteros.},
+    label=lst:ej-funcion-declaracion
+]
+int!1!@ sumar!2!@(int a!3!@, int b!4!@) {
+    int resultado;
+    resultado = a + b;
+    return resultado;!5!@
+}
+\end{lstlisting}
+
+La función \texttt{sumar} del Código \ref{lst:ej-funcion-declaracion} tiene tipo de retorno \texttt{int} (\lstmark{1}), nombre \texttt{sumar} (\lstmark{2}), dos parámetros (\texttt{int a} (\lstmark{3}) e \texttt{int b} (\lstmark{4})), y un cuerpo de tres líneas que calcula la suma y la devuelve (\lstmark{5}).
+
+Llamar a una función es invocarla desde otra parte del programa, escribiendo su nombre seguido de los valores que se le quieren pasar: \code{variable = nombre(valor1, valor2, ...);}, si no tiene tipo de retorno \code{void}, se puede llamar como una instrucción más, sin asignarse a ninguna variable: \code{nombre(valor1, valor2, ...);}.
+
+\noindent donde los \texttt{valor1}, \texttt{valor2}, \ldots son los \textbf{argumentos} que se pasan a la función. El Código \ref{lst:ej-funcion-llamada} muestra cómo llamar a la función \texttt{sumar} del Código \ref{lst:ej-funcion-declaracion}.
+
+\begin{lstlisting}[
+    caption={Llamada a la función \texttt{sumar} desde distintos puntos del programa.},
+    label=lst:ej-funcion-llamada
+]
+int resultado;
+resultado = sumar(3, 4);
+printf("3 + 4 = %d\n", resultado);
+resultado = sumar(10, 25);
+printf("10 + 25 = %d\n", resultado);
+resultado = sumar(-5, 5);
+printf("-5 + 5 = %d\n", resultado);
+\end{lstlisting}
+
+El Código \ref{lst:ej-funcion-llamada} llama tres veces a la misma función \texttt{sumar} con argumentos diferentes. Cada llamada ejecuta el cuerpo de la función con esos argumentos, devuelve el resultado, y la ejecución continúa en la línea siguiente. La función está definida una sola vez (en el Código \ref{lst:ej-funcion-declaracion}), pero se reutiliza cuantas veces se quiera.
+
+\subsection*{Ejemplo completo}
+
+El Código \ref{lst:ej-funcion-completo} muestra un programa completo que integra la definición de la función \texttt{sumar} con varias llamadas a ella desde el \texttt{main}.
+
+\begin{lstlisting}[
+    caption={Programa completo que define \texttt{sumar} y la usa varias veces desde \texttt{main}.},
+    label=lst:ej-funcion-completo
+]
+#include <stdio.h>
+int sumar(int a, int b) {
+    int resultado;
+    resultado = a + b;
+    return resultado;
+}
+int main() {
+    int x = 3, y = 4;
+    int z;
+    z = sumar(x, y);
+    printf("%d + %d = %d\n", x, y, z);
+    z = sumar(10, 20);
+    printf("10 + 20 = %d\n", z);
+    z = sumar(-5, 5);
+    printf("-5 + 5 = %d\n", z);
+    return 0;
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-funcion-completo} tiene la misma estructura de los programas vistos explicados, pero ahora se puede ver su uso real dentro de un código completo válido.
+
+\begin{note}
+    Hay una diferencia importante entre \textbf{parámetros} y \textbf{argumentos} de una función que conviene aclarar:
+    \begin{itemize}
+        \item Los \textbf{parámetros} son las variables que aparecen en la \textbf{definición} de la función.
+        \item Los \textbf{argumentos} son los valores que se pasan en la \textbf{llamada}.
+    \end{itemize}
+    Los parámetros reciben los valores de los argumentos cuando se llama a la función.
+\end{note}
+
+\section{Parámetros}
+
+Existen dos formas de pasar los argumentos de una función: paso por valor (o por copia) y por referencia.
+
+\subsection{Paso por valor}
+
+Cuando los argumentos se pasan \textbf{por valor} en la llamada a una función, los argumentos se \textbf{copian} en los parámetros de la función, y la función trabaja con esas copias. Si dentro de la función se modifica un parámetro, la variable original con la que se invocó a la función \textbf{no se ve afectada}. El Código \ref{lst:ej-paso-valor} muestra este comportamiento.
+
+\begin{lstlisting}[
+    caption={Demostración del paso por valor: la función modifica su parámetro, pero la variable original queda intacta.},
+    label=lst:ej-paso-valor
+]
+#include <stdio.h>
+void intentar_cambiar(int x) {
+    x = 100;
+    printf("  Dentro de la función: x = %d\n", x);
+}
+int main() {
+    int n = 5;
+    printf("Antes de la llamada: n = %d\n", n);
+    intentar_cambiar(n);
+    printf("Después de la llamada: n = %d\n", n);
+    return 0;
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-paso-valor} imprime, en orden:
+
+\begin{verbatim}
+Antes de la llamada: n = 5
+  Dentro de la función: x = 100
+Después de la llamada: n = 5
+\end{verbatim}
+
+\noindent Aunque dentro de la función se asignó \texttt{x = 100}, la variable \texttt{n} del \texttt{main} sigue valiendo \texttt{5} al regresar. Esto se debe a que la función trabajó con una \textbf{copia} de \texttt{n}, no con \texttt{n} misma: cualquier modificación al parámetro \texttt{x} se quedó dentro de la función.
+
+\begin{important}
+    El paso por valor es el funcionamiento predeterminado al mandar llamar una función. Para todos los tipos de dato primitivos los argumentos se pasan por copia. La única excepción notable son los arreglos, que se manejan de forma distinta.
+\end{important}
+
+\subsection{Paso por referencia}
+
+\splitpar{
+A la segunda forma de pasar los argumentos de una función la llamamos \textbf{por referencia}. Para el momento actual del curso, es conveniente que el estudiante lo entienda solamente como la forma de \textit{pasar la variable original} a la función, de tal forma que se puede modificar directamente. Cosa que no sucede si se pasa por valor.
+
+Un ejemplo de su funcionamiento se puede ver en el Código \ref{lst:ej-paso-referencia} y se detallará en el Tema 7 (apuntadores).
+}{
+Para que una función pueda modificar la variable que se mandó como argumento al llamarla, hace falta pasar explícitamente \textbf{la dirección de memoria} de esa variable.
+
+Para esto se debe hace uso del operador dirección (operador ampersand \texttt{\&}) en el argumento de la función, y definir los parámetros como apuntadores mediante el operador indirección (operador asterisco \texttt{*}) en la firma de la función. El Código \ref{lst:ej-paso-referencia} muestra esta forma de hacerlo.
+
+No hay que perder de la mira que lo que nosotros conocemos como \textit{variables} no son más que el nombre (identificador) que nosotros le dimos a un registro de memoria en específico que se va a reutilizar en distintas partes del programa. El paso por copia utiliza el \textbf{valor} que dicho registro almacena, mientras que con el paso por referencia, pasa la \textbf{localidad de memoria} directamente, y la función puede utilizar el valor almacenado por dicho registro.
+}
+
+\begin{lstlisting}[
+    caption={Paso por referencia: la función modifica la variable original.},
+    label=lst:ej-paso-referencia
+]
+#include <stdio.h>
+void intercambiar(int* x, int* y) {
+    int temp = *x;
+    *x = *y;
+    *y = temp;
+}
+int main() {
+    int a = 5, b = 10;
+    printf("Antes: a = %d, b = %d\n", a, b);
+    intercambiar(&a, &b);
+    printf("Después: a = %d, b = %d\n", a, b);
+    return 0;
+}
+\end{lstlisting}
+
+\splitpar{
+El entendimiento de los elementos y símbolos involucrados para realizar paso por referencia se explorarán en detalle en el Tema 7 (Apuntadores).
+}{
+En el Código \ref{lst:ej-paso-referencia}, la función \texttt{intercambiar} recibe dos parámetros de tipo \code{int*} (punteros a entero). El operador \texttt{\&} en la llamada (\code{intercambiar(\&a, \&b)}) pasa las \textbf{direcciones} de \texttt{a} y \texttt{b}, no sus valores. Dentro de la función, \code{*x} y \code{*y} acceden a los contenidos de esas direcciones, modificándolos directamente. El resultado: \code{a} y \code{b} intercambian sus valores después de la llamada.
+
+De cierta forma se puede ver como que, en cierto punto de la ejecución del programa, existieron dos identificadores para la misma variable: el parámetro de la función, y la que se pasó como argumento al momento de invocar a la función (\code{a}, \code{x}) y (\code{b},\code{y}) para el ejemplo del Código \ref{lst:ej-paso-referencia}.
+}
+
+\subsection*{Paso de arreglos}
+
+\splitpar{
+Cuando un arreglo se pasa por argumento se puede entender como que, en general, se pasa por referencia.
+
+La evidencia de esto está en el Código \ref{lst:ej-paso-arreglos}, el \linebreak entendimiento de porqué pasa esto podrá desarrollarse tras revisar los contenidos del Tema 7 (Apuntadores).
+}{
+Al pasar un arreglo como argumento, lo que se copia en el parámetro no es el arreglo completo, sino \textbf{la dirección de su primer elemento} (es decir, un puntero al primer elemento). Por eso, modificar los elementos del arreglo dentro de la función \textbf{sí} afecta al llamador: el parámetro y el argumento apuntan al mismo bloque de memoria. El Código \ref{lst:ej-paso-arreglos} muestra este caso especial.
+}
+
+\begin{lstlisting}[
+    caption={Demostración del paso de arreglos: la función modifica los elementos del arreglo argumento.},
+    label=lst:ej-paso-arreglos
+]
+#include <stdio.h>
+void duplicar(int arr[], int n) {
+    for (int i = 0; i < n; i++) {
+        arr[i] = arr[i] * 2;
+    }
+}
+int main() {
+    int datos[5] = {1, 2, 3, 4, 5};
+    int i;
+    printf("Antes: ");
+    for (i = 0; i < 5; i++) {
+        printf("%d ", datos[i]);
+    }
+    printf("\n");
+    duplicar(datos, 5);
+    printf("Después: ");
+    for (i = 0; i < 5; i++) {
+        printf("%d ", datos[i]);
+    }
+    printf("\n");
+    return 0;
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-paso-arreglos} imprime, en orden:
+
+\begin{verbatim}
+Antes: 1 2 3 4 5
+Después: 2 4 6 8 10
+\end{verbatim}
+
+\section{Tipos de retorno}
+
+Toda función que devuelve un valor tiene un \textbf{tipo de retorno} declarado en su firma, y una sentencia (o varias) \texttt{return} que indica cuál es la variable local a la función que se retornará donde se mandó a llamar esta.
+
+\subsection{La sentencia \texttt{return}}
+
+La sentencia \texttt{return} hace dos cosas a la vez: \textbf{devuelve un valor} al punto de la llamada de la función y \textbf{transfiere el control de ejecución} de regreso al punto de llamada. Su forma más sencilla es. El Código \ref{lst:ej-return-basico} muestra una función que devuelve el mayor de dos números.
+
+\begin{lstlisting}[
+    caption={Función con \texttt{return} que devuelve el mayor de dos enteros.},
+    label=lst:ej-return-basico
+]
+int mayor(int a, int b) {
+    if (a > b) {
+        return a; !1!@
+    } else {
+        return b; !2!@
+    }
+}
+\end{lstlisting}
+
+La función \texttt{mayor} del Código \ref{lst:ej-return-basico} tiene dos sentencias \texttt{return} (\lstmark{1} y \lstmark{2}), una en cada rama del \texttt{if}. Sólo una de las dos se ejecuta: la del \texttt{if} si \texttt{a} es mayor, o la del \texttt{else} si no. La ejecución de \texttt{return} termina la función inmediatamente, por lo que cualquier instrucción que estuviera después no se ejecuta.
+
+\subsection{Funciones \texttt{void}}
+
+Cuando una función no devuelve ningún valor, su tipo de retorno es \texttt{void}. En ese caso, \texttt{return} se usa sin expresión o puede omitirse. El Código \ref{lst:ej-funcion-void} muestra una función \texttt{void} que imprime un saludo.
+
+\begin{lstlisting}[
+    caption={Función \texttt{void} que no devuelve valor: sólo realiza una acción.},
+    label=lst:ej-funcion-void
+]
+void saludar(char nombre[]) {
+    printf("Hola, %s!\n", nombre);
+}
+int main() {
+    saludar("Ana");
+    saludar("Pedro");
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-funcion-void}, la función \texttt{saludar} tiene tipo de retorno \texttt{void} y no contiene ninguna sentencia \texttt{return}: al terminar su cuerpo, el control regresa al llamador sin devolver valor. La llamada \code{saludar("Ana")} no se asigna a ninguna variable; simplemente ejecuta el \code{printf} y vuelve. Esto es lo que ocurre con funciones cuyo propósito es \textbf{realizar una acción} (imprimir, modificar un archivo, etc.) más que \textbf{producir un valor}.
+
+\begin{important}
+    En una función \texttt{void}, intentar \texttt{return valor;} genera un error de compilación, porque el tipo de retorno (\texttt{void}) no admite valores. Si la función termina por accidente sin un \texttt{return}, no hay error: el control regresa automáticamente al final del cuerpo. Pero usar \texttt{return;} explícito (sin valor) es buena práctica cuando se quiere salir antes de la función, por ejemplo, tras una validación fallida.
+\end{important}
+
+Aunque cada función tiene, a lo más, un valor de retorno, existe una forma de \textit{retornar} cuantos sean necesarios. La forma de hacer esto es pasando como argumento variables por referencia, de tal forma que las variables de los \textit{múltiples valores de retorno} ya existen al momento de mandar a llamar la función, y se espera que sus valores estén actualizados al finalizar esta. Hacer esto trabaja con una capa lógica extra, pues estas \textit{variables de retorno} tienen un valor \textit{centinela} inicializado y dentro del código se valida cambió o no en la ejecución de la función; al mismo tiempo, se puede utilizar el valor de retorno para indicar ideas abstractas más que valores en sí, como lo muestra \lstmark{1} en el Código \ref{lst:ej-return-multiple}.
+
+Importante recordar que una función puede devolver cualquier tipo de dato válido (\texttt{int}, \texttt{float}, \texttt{char}, punteros, estructuras, etc.). En el Código \ref{lst:ej-return-multiple} se puede ver una función que devuelve un valor de tipo \texttt{float} y otra que devuelve un \texttt{char}.
+
+\begin{lstlisting}[
+    caption={Funciones con tipos de retorno variados: \texttt{float}, \texttt{char} y caso de éxito/error.},
+    label=lst:ej-return-multiple
+]
+float promedio(float a, float b) {
+    return (a + b) / 2.0f;
+}
+char primera_letra(char nombre[]) {
+    return nombre[0];
+}
+int dividir(int a, int b, int *resultado) { !1!@
+    if (b == 0) {
+        return 0;
+    }
+    *resultado = a / b;
+    return 1;
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-return-multiple} muestra tres funciones con tipos de retorno distintos:
+
+\begin{itemize}
+    \item \code{promedio} devuelve un \texttt{float}: el promedio aritmético de dos números. Nótese el \texttt{2.0f} (con punto decimal) para forzar la división flotante.
+    \item \code{primera\_letra} devuelve un \texttt{char}: el primer carácter de la cadena recibida. Es útil para manejar una lógica más abstracta (y rica) dentro del programa.
+    \item \code{dividir} devuelve un \texttt{int} que sirve como \textbf{código de éxito}: \texttt{1} si la división se pudo hacer, \texttt{0} si no (por ejemplo, división entre cero). El resultado de la división se devuelve ``por referencia'' a través del puntero \texttt{resultado}. Este patrón de ``retornar un código y modificar un parámetro de salida'' es muy común en C.
+\end{itemize}
+
+\section{Recursividad}
+
+Hay problemas cuya solución se describe naturalmente en términos de ``versiones más pequeñas del mismo problema'': el factorial de \texttt{n} se define en términos del factorial de \texttt{n-1}. Para esos casos, existe la idea de que una función se llame a \textbf{sí misma}, técnica que se conoce como \textbf{recursividad}.
+
+Una función es \textbf{recursiva} cuando, en su cuerpo, contiene una llamada a sí misma, directamente o a través de otra función. Cada llamada a sí misma es una ``instancia'' nueva de la función, con sus propios parámetros y sus propias variables locales, que se ejecuta de forma independiente hasta que termina y devuelve su resultado.\\
+
+\splitpar{
+% 6767676767676767
+}{
+Técnicamente, cada llamada a una función, incluyendo las llamadas recursivas, crea un nuevo \textbf{marco de pila} (\textit{stack frame}) en la memoria: un bloque con sus propias copias de los parámetros y las variables locales. La función se ejecuta dentro de su propio marco; cuando termina con \texttt{return}, su marco se destruye y el control regresa a quien la llamó (que puede ser la misma función en un nivel anterior).
+
+La profundidad de llamadas recursivas está limitada por el \textbf{tamaño de la pila} del programa. Cada llamada consume un poco de pila; llamadas demasiadas veces seguidas, o con argumentos que no ``convergen'' al caso base, desbordan la pila y el programa falla con un error de \textit{stack overflow}.
+}
+
+\subsection{Estructura: caso base y caso recursivo}
+
+Toda función recursiva bien escrita tiene dos componentes fundamentales:
+
+\begin{enumerate}
+    \item \textbf{Caso base:} una condición de terminación. Es el caso más simple del problema, que la función puede resolver directamente, sin volver a llamarse a sí misma. Sin caso base, la recursión nunca terminaría.
+    \item \textbf{Caso recursivo:} la función se llama a sí misma con un argumento ``más pequeño'' o ``más simple'' que el original, de modo que cada llamada se acerca al caso base.
+\end{enumerate}
+
+\begin{warning}
+    Olvidar el caso base es uno de los errores más comunes al programar funciones recursivas. Si el caso recursivo no reduce el problema hacia el caso base, la función se llamará a sí misma indefinidamente hasta que la pila se agote y el programa caiga con un error de \textit{stack overflow}.
+\end{warning}
+
+\subsection*{Ejemplo: factorial}
+
+El factorial de un entero no negativo \texttt{n}, denotado \texttt{n!}, se define así:
+
+\begin{itemize}
+    \item \texttt{0! = 1} y \texttt{1! = 1} (casos base).
+    \item \texttt{n! = n * (n-1)!} para \texttt{n} mayor que \texttt{1} (caso recursivo).
+\end{itemize}
+
+\noindent El Código \ref{lst:ej-factorial} traduce esa definición a una función de C.
+
+\begin{lstlisting}[
+    caption={Función recursiva para calcular el factorial de un entero no negativo.},
+    label=lst:ej-factorial
+]
+int factorial(int n) {
+    if (n <= 1) { !1!@
+        return 1;
+    }
+    return n * factorial(n - 1); !2!@
+}
+\end{lstlisting}
+
+La función \texttt{factorial} del Código \ref{lst:ej-factorial} implementa exactamente la definición matemática:
+
+\begin{itemize}
+    \item \lstmark{1} es el \textbf{caso base}: para \texttt{n = 0} o \texttt{n = 1}, devuelve \texttt{1} directamente, sin llamarse a sí misma.
+    \item \lstmark{2} es el \textbf{caso recursivo}: devuelve \texttt{n} multiplicado por el factorial de \texttt{n - 1}, que es un problema ``más pequeño'' que el original (un número menor).
+\end{itemize}
+
+La cadena de llamadas para \texttt{factorial(3)} sería: \texttt{factorial(3)} $\rightarrow$ \texttt{factorial(2)} $\rightarrow$ \texttt{factorial(1)}. Ésta última devuelve \texttt{1} (caso base), y los resultados se van combinando al regresar: \texttt{1 * 2 = 2}, luego \texttt{2 * 3 = 6}.
+
+\subsection{Ejemplo: serie de Fibonacci}
+
+La serie de Fibonacci se define por la recurrencia:
+
+\begin{itemize}
+    \item \texttt{fibo(0) = 0} y \texttt{fibo(1) = 1} (casos base).
+    \item \texttt{fibo(n) = fibo(n-1) + fibo(n-2)} para \texttt{n} mayor que \texttt{1} (caso recursivo).
+\end{itemize}
+
+\noindent El Código \ref{lst:ej-fibonacci} implementa esa definición directamente.
+
+\begin{lstlisting}[
+    caption={Función recursiva para calcular el término n de la serie de Fibonacci.},
+    label=lst:ej-fibonacci
+]
+int fibonacci(int n) {
+    if (n <= 1) {
+        return n;
+    }
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+\end{lstlisting}
+
+\begin{important}
+    La implementación recursiva ``directa'' de Fibonacci sólo sirve para entender el concepto. Para valores grandes, esta implementación se vuelve \textbf{intratable} (tarda segundos o minutos en valores cercanos a \texttt{40}). En la práctica, esta serie se calcula con un algoritmo iterativo (un \texttt{for} que va construyendo los valores de abajo hacia arriba) o con técnicas de \textbf{memoización} (guardar los valores ya calculados para reutilizarlos). La recursión vale la pena cuando el problema se ``reduce'' naturalmente y el caso base no está lejos; cuando no es así, hay que buscar otra estrategia.
+\end{important}
+
+\end{document}

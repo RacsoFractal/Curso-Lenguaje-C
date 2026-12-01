@@ -1,0 +1,478 @@
+\documentclass{article}
+
+\input{config/preamble}
+\newcommand{\doctitle}{\topicnumber. Arreglos}
+\input{config/header}
+
+\begin{document}
+\newcommand{\topicnumber}{5}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+Hasta ahora, las variables que hemos visto almacenan \textbf{un solo valor} a la vez: un entero, un flotante, un carácter. Sin embargo, los programas reales casi siempre necesitan manejar \textbf{conjuntos de valores} del mismo tipo: las notas de un alumno, los precios de una lista de productos, las letras de una palabra. Para esos casos se utilizan \textbf{arreglos} (\textit{arrays}): colecciones ordenadas de elementos del mismo tipo, almacenados en posiciones \textbf{contiguas de memoria} y accesibles mediante un \textbf{índice} numérico.
+
+\begin{definition}
+    \begin{term}{Arreglo}
+        Estructura de datos estática y lineal que almacena una colección de elementos \textbf{del mismo tipo} en posiciones de memoria \textbf{contiguas}.
+    \end{term}
+\end{definition}
+
+\subsection*{Declaración}
+
+La sintaxis para declarar un arreglo es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+tipo nombre[tamaño];
+\end{lstlisting}
+
+\noindent Donde:
+
+\begin{itemize}
+    \item \texttt{tipo} es cualquier tipo de dato primitivo (\texttt{int}, \texttt{double}, \texttt{char}, etc.).
+    \item \texttt{nombre} es su identificador.
+    \item \texttt{tamaño} es un entero positivo que indica cuántos elementos tiene el arreglo.
+\end{itemize}
+
+\noindent Ejemplos concretos de cómo declarar arreglos se puede ver en el Código \ref{lst:ej-arreglo-declaracion}.
+
+\begin{lstlisting}[
+    caption={Declaración de tres arreglos de tipos distintos.},
+    label=lst:ej-arreglo-declaracion
+]
+int notas[10];
+double precios[100];
+char letras[26];
+\end{lstlisting}
+
+El Código \ref{lst:ej-arreglo-declaracion} muestra tres declaraciones:
+
+\begin{enumerate}
+    \item \texttt{notas} es un arreglo de diez enteros.
+    \item \texttt{precios} es un arreglo de cien números de punto flotante.
+    \item \texttt{letras} es un arreglo de veintiséis caracteres.
+\end{enumerate}
+
+\begin{note}
+    El tamaño de un arreglo, en la forma básica de C, debe ser una \textit{constante en tiempo de compilación}: un literal numérico, una macro definida con \texttt{\#define}, o un valor de un \texttt{enum}. No se puede usar una variable común cuyo valor se determine en tiempo de ejecución. La excepción son los \textit{VLA} (\textit{Variable Length Arrays}), introducidos en C99, cuyo tamaño sí puede decidirse en tiempo de ejecución; sin embargo, su uso es limitado y se evita en la mayoría de los proyectos, por lo que no se abordan en este curso.
+\end{note}
+
+ En todos los casos, los arreglos quedan declarados, pero \textbf{sin valor inicial definido}: contendrán lo que sea que estuviera previamente en esas posiciones de memoria (la llamada \textit{basura}), por lo que conviene inicializarlos antes de leer su contenido.
+
+\subsection*{Inicialización}
+
+Un arreglo puede recibir valores en el mismo momento en que se declara, igual que cualquier otra variable simple. Existen cuatro formas principales de hacerlo, según cuántos valores se proporcionen y si se especifica o no el tamaño, como se muestra en el Código \ref{lst:ej-arreglo-inicializacion}.
+
+\begin{lstlisting}[
+    caption={Las cuatro formas principales de inicializar un arreglo al declararlo.},
+    label=lst:ej-arreglo-inicializacion
+]
+// Inicialización completa: cada elemento queda con su valor
+int completo[5] = {10, 20, 30, 40, 50};
+
+// Tamaño inferido: el compilador cuenta los elementos del inicializador
+int inferido[] = {10, 20, 30, 40, 50};
+
+// Inicialización parcial: los elementos faltantes quedan automáticamente en 0
+int parcial[5] = {10, 20};      // parcial[0]=10, [1]=20, [2..4]=0
+
+// Todos los elementos explícitamente en cero
+int ceros[5] = {0};    // equivalente a: int ceros[5] = {};
+\end{lstlisting}
+
+Las cuatro modalidades del Código \ref{lst:ej-arreglo-inicializacion} son equivalentes en cuanto a lo que permiten, pero cada una es útil en contextos distintos:
+
+\begin{itemize}
+    \item \textbf{Inicialización completa:} útil cuando se conocen de antemano todos los valores del arreglo.
+    
+    \item \textbf{Tamaño inferido:} útil cuando no se quiere calcular el tamaño a mano; el compilador lo deduce contando los elementos del inicializador.
+    
+    \item \textbf{Inicialización parcial:} útil cuando se quiere asignar sólo algunos valores y dejar el resto en un valor conocido (\texttt{0} por defecto).
+    
+    \item \textbf{Todo en cero:} útil cuando se quiere un arreglo ``vacío'' pero con valores inicializados limpiamente.
+\end{itemize}
+
+\begin{warning}
+    El tamaño de un arreglo en C es \textit{fijo}: una vez declarado, no se puede agrandar ni reducir. Si se necesita un tamaño que dependa de datos del usuario, o que cambie durante la ejecución, hay que recurrir a \textit{memoria dinámica}. Intentar escribir más allá del límite de un arreglo (fuera del rango \texttt{[0, tamaño - 1]}) es una fuente clásica de errores difíciles de rastrear, porque el comportamiento queda indefinido.
+\end{warning}
+
+\begin{note}
+    Los índices de un arreglo en C empiezan en \texttt{0}, no en \texttt{1}: el primer elemento es \texttt{arreglo[0]}, y el último, en un arreglo de tamaño \texttt{N}, es \texttt{arreglo[N - 1]}. Esta es una convención adoptada por el lenguaje desde sus inicios, y mantenerse en ella evita la clase de errores (\textit{off-by-one}) más comunes al trabajar con colecciones indexadas.
+\end{note}
+
+\section{Acceso e iteración sobre arreglos}
+
+Una vez declarado e inicializado, un arreglo no es más que un bloque de memoria con valores guardados: para sacarle verdadero provecho al programa, hay que poder leer y modificar esos datos individualmente, y recorrerlos de principio a fin cuando haga falta. La pregunta es: ¿cómo se accede a un valor específico dentro del arreglo, y cómo se modifica? La respuesta corta: mediante un \textbf{índice} numérico que indica la posición del elemento dentro del arreglo. Esta sección cubre las dos operaciones fundamentales que se pueden hacer sobre un arreglo: acceder a sus elementos uno por uno (con un índice), y recorrerlo de principio a fin (con un ciclo).
+
+\subsection*{Acceso a un elemento individual}
+
+La sintaxis para acceder a un solo elemento de un arreglo es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+arreglo[índice]
+\end{lstlisting}
+
+\noindent Donde:
+
+\begin{itemize}
+    \item \texttt{arreglo} es el identificador declarado.
+    \item \texttt{índice} es una expresión entera (puede ser un literal, una variable o una expresión más compleja) que indica la posición del elemento al que se quiere acceder.
+\end{itemize}
+ 
+\noindent Un ejemplo concreto sobre cómo acceder a las posiciones de un arreglo se puede ver en el Código \ref{lst:ej-arreglo-acceso}.
+
+\begin{lstlisting}[
+    caption={Acceso a elementos individuales de un arreglo mediante su índice.},
+    label=lst:ej-arreglo-acceso
+]
+int notas[5] = {85, 90, 78, 92, 88};
+printf("Primera nota: %d\n", notas[0]);     // imprime 85
+printf("Tercera nota: %d\n", notas[2]);     // imprime 78
+printf("Última nota: %d\n", notas[4]);      // imprime 88
+\end{lstlisting}
+
+El Código \ref{lst:ej-arreglo-acceso} muestra el acceso a tres posiciones específicas del arreglo \texttt{notas}: la primera (\texttt{[0]}), la tercera (\texttt{[2]}) y la última (\texttt{[4]}). Cada \texttt{printf} muestra el contenido de esa posición en particular, sin necesidad de operar sobre el arreglo completo.
+
+\splitpar{
+Un arreglo funciona como una hilera de casillas numeradas en una bodega. Para sacar el contenido de una casilla, uno dice su número: la primera es la cero, la siguiente la uno, y así en adelante. Es la misma idea que las butacas de un cine: butaca \texttt{0}, butaca \texttt{1}, butaca \texttt{2}, hasta la última.
+
+Lo importante: la cuenta empieza en \texttt{0}, no en \texttt{1}. La primera casilla es la \texttt{[0]}, no la \texttt{[1]}. Es una convención que parece incómoda al principio, pero ahorra muchos problemas a la larga.
+}{
+Internamente, un arreglo en C se almacena como un bloque contiguo de memoria. El nombre del arreglo, sin corchetes, es la dirección de memoria del primer elemento; la expresión \texttt{arreglo[i]} equivale a ``el contenido que está \texttt{i} posiciones adelante del inicio del bloque''. Por eso los índices válidos van siempre de \texttt{0} a \texttt{tamaño - 1}: usar \texttt{tamaño} o cualquier número mayor accedería a memoria que pertenece a otra variable, o a nada, y el resultado queda completamente indefinido.
+}
+
+\begin{note}
+    La primer posición de un arreglo es la 0, y la última posición es la de su tamaño - 1. Al utilizar esta convención, decimos que el arreglo está \texttt{0-indexado} (el primer elemento es el cero).
+    
+    Sin embargo, como contar desde cero no es común en la vida cotidiana y es poco intuitivo, hablando en lenguaje natural es muy común considerar al primer elemento del arreglo como el número uno. Si manejamos nuestros índices de esta manera, entonces decimos que nuestro arreglo está \texttt{1-indexado}.
+\end{note}
+
+\begin{warning}
+    El rango válido de índices para un arreglo de tamaño \texttt{N} es siempre de \texttt{0} a \texttt{N - 1}. Intentar acceder a un arreglo en la posición \texttt{[-1]} o a la posición\texttt{[5]} (en un arreglo de cinco elementos) es un acceso \textbf{fuera de límites} (\textit{out-of-bounds}) y provoca un \textbf{comportamiento indefinido}: el programa puede imprimir basura, fallar al instante, o, si tienes la suficiente suerte, comportarse correctamente. El compilador de C no verifica los accesos en tiempo de ejecución, por lo que la responsabilidad de mantener los índices dentro del rango válido es del programador.
+\end{warning}
+
+\subsection*{Modificación de elementos}
+
+Modificar un elemento es conceptualmente igual a asignar un valor a una variable, pero con un paso intermedio: hay que indicar \textit{en qué posición} del arreglo se quiere guardar el valor. La sintaxis es la misma que la de una asignación cualquiera:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+arreglo[índice] = valor;
+\end{lstlisting}
+
+\noindent Donde: 
+
+\begin{itemize}
+    \item \texttt{índice} es la posición del arreglo que se quiere modificar.
+    \item \texttt{arreglo} es el identificador del arreglo a modificar.
+    \item \texttt{valor} puede ser un literal, una variable, o una expresión que se evalúe a un valor del tipo del arreglo.
+\end{itemize}
+
+\noindent Un ejemplo concreto de la modificación de posiciones concretas de un arreglo se puede ver en el Código \ref{lst:ej-arreglo-modificacion}.
+
+\begin{lstlisting}[
+    caption={Modificación de elementos específicos de un arreglo.},
+    label=lst:ej-arreglo-modificacion
+]
+int numeros[5] = {1, 2, 3, 4, 5};
+numeros[0] = 100; // El primer elemento pasa de 1 a 100
+numeros[2] = numeros[4]; !1!@ // El tercer elemento se copia del quinto
+numeros[4] = numeros[0] + numeros[1]; !2!@ // El quinto se vuelve la suma de los dos primeros
+\end{lstlisting}
+
+El Código \ref{lst:ej-arreglo-modificacion} muestra tres operaciones distintas sobre el mismo arreglo: asignar una literal (\texttt{100}), copiar el valor de otra posición (\lstmark{1}), y calcular un valor a partir de otras posiciones (\lstmark{2}).
+
+\subsection*{Iteración: recorrer todo el arreglo}
+
+Casi todas las operaciones interesantes sobre un arreglo consisten en \textit{recorrerlo} de principio a fin: sumar sus elementos, encontrar el más grande, imprimirlos todos, calcular un promedio, etc. El patrón estándar para hacer esto es un ciclo \texttt{for} con un contador que recorra todos los índices válidos:
+
+\begin{lstlisting}[
+    caption={Iteración a través de los elementos de un arreglo.},
+    label=lst:recorrer-arreglo
+]
+for (int i = 0; i < tamaño; i++) {
+    // usar arreglo[i] de alguna manera
+}
+\end{lstlisting}
+
+En el Código \ref{lst:recorrer-arreglo}, \texttt{i} toma los valores \texttt{0}, \texttt{1}, \texttt{2}, \ldots, \texttt{tamaño - 1}, uno por cada iteración. La condición de continuación es \code{i < tamaño} (\textit{estrictamente menor}), no \texttt{i <= tamaño}, porque el último índice válido es exactamente \texttt{tamaño - 1}.
+
+\splitpar{
+Recorrer un arreglo es como pasar lista en un salón de clases: el maestro empieza por el primer alumno de la lista, anota su asistencia, pasa al siguiente, y así hasta llegar al último. La operación se hace \textit{una vez por cada elemento}, en orden, sin saltar a nadie.
+
+Lo importante aquí es el orden: se visita el primero, luego el segundo, y así sucesivamente. Si el maestro empezara por el último y avanzara hacia el primero (\texttt{i--}), también funcionaría, pero tendríamos que empezar desde el último elemento (\texttt{[tamaño - 1]}) hasta el primer elemento (\texttt{[0]})
+}{
+El patrón técnico de recorrido tiene tres componentes que se reflejan directamente en la cabecera del \texttt{for}:
+
+\begin{itemize}
+    \item \textbf{Inicialización} (\texttt{i = 0}): el contador empieza en el primer índice válido.
+    \item \textbf{Condición} (\texttt{i < tamaño}): el ciclo continúa mientras el índice esté dentro del rango válido.
+    \item \textbf{Incremento} (\texttt{i++}): después de cada iteración, pasamos al siguiente índice.
+\end{itemize}
+
+Esta correspondencia entre los tres elementos del \texttt{for} y los tres elementos del recorrido hace que el patrón sea fácil de recordar y de verificar visualmente: cada vez que aparezca este ciclo, se está recorriendo el arreglo completo, de principio a fin.
+}
+
+\section{Lectura y escritura de arreglos}
+
+Las dos secciones anteriores mostraron cómo declarar e inicializar un arreglo, y cómo acceder o modificar cada uno de sus elementos mediante un índice. Para que un arreglo sea verdaderamente útil en un programa real hace falta poder \textbf{llenarlo con datos que provengan del usuario} en tiempo de ejecución, y \textbf{mostrarlo en pantalla} con un formato claro. Esta sección cubre justamente eso: cómo aplicar las funciones \code{scanf} y \code{printf} a arreglos completos, junto con los patrones típicos que aparecen al hacerlo.
+
+\subsection*{Lectura: llenar un arreglo desde el usuario}
+
+El patrón para llenar un arreglo completo desde la entrada estándar es el uso de \code{scanf} dentro de un ciclo \code{for}, como se muestra en el Código \ref{lst:ej-arreglo-scanf}.
+
+\begin{lstlisting}[
+    caption={Lectura básica de un arreglo usando un ciclo \texttt{for} con \texttt{scanf}.},
+    label=lst:ej-arreglo-scanf
+]
+int notas[5];
+for (int i = 0; i < 5; i++) {
+    printf("Ingrese la nota %d: ", i + 1);
+    scanf("%d", &notas[i]);
+}
+\end{lstlisting}
+
+\splitpar{
+Llenar un arreglo con la entrada del usuario es como pedirle a varias personas su edad, una por una, y anotar cada respuesta en una lista: ``¿Cuál es tu nombre?'', ``¿Cuál es el siguiente?'', ``¿Cuál es el siguiente?'' hasta terminar la lista. Cada pregunta llena \textbf{una casilla}, y al final del recorrido todas las casillas están ocupadas con datos válidos.
+
+Lo importante aquí es el orden: se pide el primer valor y se guarda en la primera posición, luego el segundo, y así sucesivamente. El usuario no tiene por qué saber en qué ``posición interna'' se guarda cada valor; sólo tiene que ir contestando lo que se le pide.
+}{
+Técnicamente, cada llamada a \texttt{scanf} lee un valor del flujo de entrada estándar y lo guarda en la posición \texttt{notas[i]}. La condición \texttt{i < 5} asegura que el ciclo se ejecute exactamente \texttt{5} veces, una por cada elemento del arreglo; el incremento \texttt{i++} hace que cada lectura vaya a una posición distinta.
+
+Una vez terminado el ciclo, todas las casillas de \texttt{notas[0]} a \texttt{notas[5-1]} tienen un valor válido. El orden de las llamadas a \texttt{scanf} es importante porque cada valor que el usuario teclea se asocia a la \texttt{i}-ésima iteración del ciclo, no a la ejecución del programa en general.
+}
+
+\begin{note}
+    Una variante frecuente del patrón anterior de arreglos es la entrada o lectura con \textbf{centinela}: en lugar de leer un número fijo de valores, se leen valores hasta que el usuario ingrese uno \textbf{especial}, es decir un \textbf{valor centinela}, que indica que ya no hay más datos.
+\end{note}
+
+\subsection*{Escritura: imprimir un arreglo en pantalla}
+
+Una vez lleno el arreglo, imprimirlo sigue exactamente el mismo patrón, pero al revés: usando \code{printf} dentro de un ciclo \code{for}, como muestra el Código \ref{lst:ej-arreglo-printf}.
+
+\begin{lstlisting}[
+    caption={Impresión básica de un arreglo con sus posiciones.},
+    label=lst:ej-arreglo-printf
+]
+int notas[5] = {85, 90, 78, 92, 88};
+printf("Notas ingresadas:\n");
+for (int i = 0; i < 5; i++) {
+    printf("Nota %d: %d\n", i + 1, notas[i]);
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-arreglo-printf} imprime los cinco valores del arreglo, uno por línea, con su número de posición \textit{1-indexada}. El recorrido es idéntico al del Código \ref{lst:ej-arreglo-scanf}, pero la operación dentro del ciclo es \texttt{printf} en lugar de \texttt{scanf}.
+
+\section{Cadenas de caracteres (\texttt{strings})}
+
+Hasta ahora hemos manejado caracteres (\texttt{char}) uno por uno: declarar uno, asignar uno, imprimir uno; pero los programas rara vez trabajan con caracteres aislados: lo normal es necesitar \textbf{texto}, como en nombres, frases, contraseñas o mensajes, que son secuencias de caracteres tratadas como un solo valor. En el lenguaje C, no tenemos un tipo de dato para guardar estas secuencias de caracteres, así que tenemos que definirlas por nuestra cuenta con el uso de arreglos.
+
+\subsection{¿Cómo funciona una cadena en C?}
+
+En C, una cadena de caracteres es, en el fondo, un \textbf{arreglo de \texttt{char}} que termina con un carácter especial: el \textbf{carácter nulo}, cuyo valor numérico es \texttt{0} y que se escribe como \code{'\textbackslash 0'}. La presencia de este carácter al final es la única manera que tiene el lenguaje de saber dónde termina la cadena: sin él, las funciones que operan sobre cadenas no sabrían cuántos caracteres considerar.
+
+\splitpar{
+Pensar en una cadena es como pensar en un tren: una secuencia de vagones enganchados uno tras otro, cada uno con su propio contenido, y al final un último vagón especial que marca dónde acaba el convoy. Los vagones son los caracteres del texto; el último vagón, el carácter nulo, es el que indica ``aquí termina la cadena''.
+
+Lo importante: la cadena siempre ocupa un carácter más de los que ``se ven'' en el texto. La palabra ``Hola'' tiene cuatro letras, pero ocupa cinco casillas en memoria: \texttt{[ H}, \texttt{o}, \texttt{l}, \texttt{a}, \texttt{\textbackslash 0 ]}. Olvidarse de reservar este espacio extra es uno de los errores más comunes al trabajar con cadenas.
+}{
+Internamente, una cadena en C se almacena como un bloque contiguo de bytes en memoria, uno por carácter, con un \texttt{\textbackslash 0} al final. La longitud \textit{visible} de la cadena es lo que hay desde el inicio hasta (pero sin incluir) el \texttt{\textbackslash 0}; la longitud del \textbf{arreglo} que la contiene, en cambio, debe ser al menos uno más para que el terminador quepa.
+
+Por eso, al declarar un arreglo para una cadena, hace falta dimensionarlo pensando en el máximo número de caracteres visibles más uno.
+}
+
+\subsection{Declaración e inicialización de cadenas}
+
+Una cadena se puede declarar e inicializar de varias formas, según se conozca o no el contenido en tiempo de compilación. La forma más común es la asignación directa con un \textbf{literal de cadena} (\textit{string literal}), que es texto entre comillas dobles. El Código \ref{lst:ej-cadena-declaracion} muestra las cuatro formas principales.
+
+\begin{lstlisting}[
+    caption={Las cuatro formas de declarar e inicializar una cadena en C.},
+    label=lst:ej-cadena-declaracion
+]
+// Declaración con tamaño explícito y literal
+char saludo[6] = "Hola"; !1!@
+// Declaración con tamaño inferido (el compilador cuenta los caracteres)
+char saludo2[] = "Hola"; !2!@
+// Declaración sin inicializar (espacio para 20 caracteres)
+char nombre[20]; !3!@
+// Inicialización carácter por carácter (más explícita, menos común)
+char letras[] = {'H', 'o', 'l', 'a', '\0'}; !4!@
+\end{lstlisting}
+
+Las cuatro modalidades del Código \ref{lst:ej-cadena-declaracion} se distinguen así:
+
+\begin{itemize}
+    \item \textbf{Con tamaño explícito:} (\lstmark{1}) --- El \texttt{6} corresponde a los cuatro caracteres visibles más el \texttt{\textbackslash 0} y un carácter de margen. Si alguna vez no tienes el tamaño de la cadena de antemano, procura dejar caracteres como margen. Es común tener un tamaño de cadena máximo para evitar preocuparse por un tamaño exacto.
+    
+    \item \textbf{Con tamaño inferido:} (\lstmark{2}) --- El compilador cuenta los caracteres del literal y asigna el tamaño exacto (cinco en este caso). Es la forma más cómoda y segura cuando se conoce el contenido.
+    
+    \item \textbf{Sin inicializar:} (\lstmark{3}) --- Reserva espacio para hasta diecinueve letras más el terminador, pero no asigna valores; los contenidos previos de la memoria quedan en el arreglo.
+    
+    \item \textbf{Carácter por carácter:} (\lstmark{4}) --- Explícita. Sirve cuando los caracteres que se le asignan son también variables definidas anteriormente.
+\end{itemize}
+
+\begin{warning}
+    El carácter \texttt{'\textbackslash 0'} \textbf{no} es lo mismo que el carácter \texttt{'0'} (el dígito cero). El primero tiene valor numérico \texttt{0} y marca el fin de la cadena; el segundo tiene valor numérico \texttt{48} (en ASCII) y es simplemente un símbolo dentro del texto. Confundirlos es una fuente clásica de errores.
+\end{warning}
+
+\subsection{Lectura y escritura de cadenas}
+
+Leer cadenas del usuario y escribirlas en pantalla siguen los mismos patrones que los demás tipos: \texttt{scanf} para leer, \texttt{printf} para escribir. La particularidad con las cadenas es que \textbf{no se usa el operador \texttt{\&}} --- el nombre del arreglo \textit{ya} es la dirección del primer elemento, por lo que se pasa directamente. El Código \ref{lst:ej-cadena-scanf-printf} muestra el caso más sencillo:
+
+\begin{lstlisting}[
+    caption={Lectura y escritura de una cadena con \texttt{scanf} y \texttt{printf}.},
+    label=lst:ej-cadena-scanf-printf
+]
+char nombre[50];
+printf("Ingrese su nombre: ");
+scanf("%s", nombre); !1!@
+printf("Hola, %s!\n", nombre);
+\end{lstlisting}
+
+En el Código \ref{lst:ej-cadena-scanf-printf}, \lstmark{1} lee caracteres hasta encontrar un espacio, tabulador o salto de línea (el especificador \texttt{\%s} lee ``palabras'', no líneas completas), y los guarda en \texttt{nombre} desde la posición \texttt{nombre[0]}. La impresión usa \texttt{printf("\%s", nombre)}, que recorre la cadena hasta encontrar el \texttt{\textbackslash 0} y muestra todos los caracteres en el proceso.
+
+\begin{note}
+    Existe la biblioteca estándar del lenguaje \texttt{string.h}, donde se encuentra una gran variedad de funciones para trabajar con cadenas de caracteres, y que pueden facilitar el trabajo con estas.
+\end{note}
+
+\section{Arreglos multidimensionales}
+
+Hasta ahora hemos trabajado con arreglos lineales: una lista de notas, una hilera de números, una cadena de caracteres. Pero hay problemas donde los datos no encajan naturalmente en una sola lista: una tabla de calificaciones con varios estudiantes y varias asignaturas, un tablero de ajedrez, los pixeles de una imagen, una matriz de coeficientes en un sistema de ecuaciones. Para estos casos se hace uso de los \textbf{arreglos multidimensionales}, que no son más que arreglos cuyos elementos son, a su vez, otros arreglos.
+
+\subsection{¿Qué es un arreglo multidimensional?}
+
+Formalmente, un arreglo multidimensional es un \textbf{arreglo de arreglos}: cada elemento del arreglo principal es, a su vez, otro arreglo, y así según el número de dimensiones. El caso más común es el \textbf{bidimensional}, que se puede imaginar como una matriz, que tiene filas y columnas; un arreglo de tres dimensiones sería como una pila de tablas; cuatro o más dimensiones ya no se visualizan tan fácilmente, pero el mecanismo es el mismo. Su sintaxis general es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+tipo nombre[dim1][dim2]...[dimN];
+\end{lstlisting}
+
+\noindent donde cada \texttt{dim\textsl{i}} es el tamaño de la i-ésima dimensión. La sintaxis más usual es la de dos dimensiones, que se muestra en un ejemplo concreto en el Código \ref{lst:ej-multidimensional-declaracion}.
+
+\begin{lstlisting}[
+    caption={Declaración de dos arreglos bidimensionales de tamaños distintos.},
+    label=lst:ej-multidimensional-declaracion
+]
+int matriz[3][4];    // 3 filas, 4 columnas (12 enteros en total)
+float calificaciones[30][10];  // 30 estudiantes, 10 asignaturas (300 reales)
+\end{lstlisting}
+
+El Código \ref{lst:ej-multidimensional-declaracion} muestra dos declaraciones: \texttt{matriz} es un arreglo bidimensional de 12 enteros, organizado como 3 filas y 4 columnas; \texttt{calificaciones} es un arreglo de 300 reales, organizado como 30 filas y 10 columnas. La forma de leer la declaración es ``\texttt{[filas][columnas]}'': el primer índice es la fila, el segundo es la columna.\\
+
+\splitpar{
+Una hoja de cálculo de Excel es un buen símil para entender un arreglo bidimensional: tiene filas (horizontales) y columnas (verticales), y cada celda tiene una posición definida por su número de fila y su número de columna. Un arreglo bidimensional es exactamente eso: una tabla donde cada celda tiene un valor, y se accede a ella dando primero la fila y después la columna.
+
+Lo importante: el primer índice recorre las filas ``de arriba hacia abajo'', y el segundo recorre las columnas ``de izquierda a derecha''. Es la convención natural para visualizar datos tabulares, y vale la pena respetarla desde el principio para que el código coincida con la imagen mental.
+}{
+En memoria, un arreglo bidimensional se almacena como un \textbf{bloque contiguo de bytes}. Las filas se acomodan una tras otra, y los elementos de cada fila se almacenan consecutivamente: primero todos los elementos de la fila 0, después todos los de la fila 1, y así. Por eso, en C el orden de almacenamiento es ``primero la fila, después la columna'': el acceso \texttt{m[i][j]} no es más que una forma corta de escribir \texttt{*(m + i*num\_columnas + j)}, donde \texttt{num\_columnas} es el tamaño de la segunda dimensión declarado al crear el arreglo.
+}
+
+\subsection{Inicialización de arreglos multidimensionales}
+
+La inicialización de un arreglo bidimensional sigue la misma lógica que la de un arreglo unidimensional, pero con un nivel extra de llaves: las llaves externas agrupan todos los elementos, y las internas separan cada fila. El Código \ref{lst:ej-multidimensional-inicializacion} muestra las tres formas principales.
+
+\begin{lstlisting}[
+    caption={Tres formas de inicializar un arreglo bidimensional al declararlo.},
+    label=lst:ej-multidimensional-inicializacion
+]
+// Inicialización completa con todas las filas y columnas
+int matriz1[3][4] = {
+    {1,  2,  3,  4},
+    {5,  6,  7,  8},
+    {9, 10, 11, 12}
+};
+// Tamaño de la primera dimensión inferido (3 filas)
+int matriz2[][4]!1!@ = {
+    {1,  2,  3,  4},
+    {5,  6,  7,  8},
+    {9, 10, 11, 12}
+};
+// Inicialización parcial: las celdas faltantes quedan en 0
+int matriz3[3][4] = {
+    {1, 2},
+    {5}
+};
+\end{lstlisting}
+
+El Código \ref{lst:ej-multidimensional-inicializacion} que:
+
+\begin{itemize}
+    \item \textbf{Inicialización completa:} cada celda queda con su valor, fila por fila. Las llaves externas encierran todo el contenido; las internas separan cada fila.
+    
+    \item \textbf{Primera dimensión inferida:} en \lstmark{1} se omite el tamaño de la primera dimensión, que el compilador deduce contando las filas del inicializador. La segunda dimensión \textbf{no} se puede omitir: el compilador necesita saber el ancho de cada fila para interpretarlas correctamente.
+    
+    \item \textbf{Inicialización parcial:} cuando se proporcionan menos valores de los declarados, las celdas faltantes quedan automáticamente en \texttt{0}. Esto incluye las celdas de la última fila si no se cerraron las tres llaves.
+\end{itemize}
+
+\subsection{Acceso a elementos}
+
+Para acceder a un elemento individual de un arreglo bidimensional se usan \textbf{dos índices}: el primero indica la fila, y el segundo, la columna. El Código \ref{lst:ej-multidimensional-acceso} muestra los accesos más comunes sobre la matriz declarada arriba.
+
+\begin{lstlisting}[
+    caption={Acceso a elementos individuales de un arreglo bidimensional.},
+    label=lst:ej-multidimensional-acceso
+]
+int matriz[3][4] = {
+    {1,  2,  3,  4},
+    {5,  6,  7,  8},
+    {9, 10, 11, 12}
+};
+printf("Esquina superior izquierda: %d\n", matriz[0][0]); // imprime 1
+printf("Esquina superior derecha:  %d\n", matriz[0][3]); // imprime 4
+printf("Esquina inferior izquierda: %d\n", matriz[2][0]); // imprime 9
+printf("Esquina inferior derecha:  %d\n", matriz[2][3]); // imprime 12
+// Modificar un elemento: el de la fila 1, columna 2 pasa de 6 a 100
+matriz[1][1] = 100;
+\end{lstlisting}
+
+El Código \ref{lst:ej-multidimensional-acceso} muestra que la sintaxis de acceso a un elemento bidimensional es exactamente la misma que en un arreglo unidimensional, sólo que con dos pares de corchetes en lugar de uno. La modificación, al igual que en el caso unidimensional, se hace con una asignación normal: el lado izquierdo recibe el valor y el lado derecho puede ser un literal, una variable o una expresión.
+
+\subsection{Iteración sobre arreglos multidimensionales}
+
+El patrón para recorrer un arreglo bidimensional es casi idéntico a como hacíamos con una dimensión, con un ciclo \textbf{\texttt{for}}, pero tendremos que agregar un ciclo nuevo por dimension, anidados. Para recorrer fila por fila, el bucle externo controla la fila y el bucle interno controla la columna:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+for (int i = 0; i < filas; i++) { !1!@
+    for (int j = 0; j < columnas; j++) { !2!@ 
+        // instrucciones con matriz[i][j]
+    }
+}
+\end{lstlisting}
+
+\noindent Donde:
+
+\begin{itemize}
+    \item \lstmark{1} recorre cada fila.
+    \item \texttt{i} va de \texttt{0} a \texttt{filas - 1}.
+    \item \lstmark{2} recorre cada columna dentro de la fila \texttt{i}.
+    \item Para cada \texttt{i}, \texttt{j} va de \texttt{0} a \texttt{columnas - 1}.
+\end{itemize}
+ 
+ El orden de visita es: \texttt{matriz[0][0]}, \texttt{matriz[0][1]}, \dots, \texttt{matriz[0][columnas-1]}, luego \texttt{matriz[1][0]}, \dots, hasta \texttt{matriz[filas-1][columnas-1]}. Este recorrido se aplica a cualquier operación que necesite ver todas las celdas: imprimir, sumar, buscar, contar, etc.
+
+ \begin{curiosity}
+     La costumbre de usar \texttt{i}, \texttt{j} y \texttt{k} como variables iteradoras proviene de una herencia matemática combinada con una regla técnica del lenguaje FORTRAN (1957). Originalmente, los matemáticos adoptaron la \texttt{i} en las sumas como abreviatura de \textit{índice}, recurriendo a la \texttt{j} y la \texttt{k} por simple orden alfabético para ciclos anidados.
+     
+     Décadas después, los creadores de FORTRAN diseñaron un sistema de ``tipado implícito'', donde cualquier variable que comenzara con las letras entre la I y la N (las primeras letras de la palabra INteger) se consideraba automáticamente un número entero; como los contadores de los bucles requerían valores enteros, los programadores adoptaron masivamente la \texttt{i}, \texttt{j} y \texttt{k}, consolidando una tradición que se convirtió en el estándar de la industria hasta el día de hoy.
+ \end{curiosity}
+ 
+\end{document}

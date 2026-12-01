@@ -1,0 +1,623 @@
+\documentclass{article}
+
+\input{config/preamble}
+\graphicspath{{shared-media/}{shared-media/logos/}{basic/media/03_sintaxis}}
+\newcommand{\doctitle}{\topicnumber. Sintaxis básica}
+\input{config/header}
+
+\begin{document}
+\newcommand{\topicnumber}{3}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+Como en todo lenguaje, en C existe una cierta \textbf{sintaxis} que debe cumplirse: cómo se combinan y ordenan las palabras para formar instrucciones con significado. En el contexto de la programación, la sintaxis define \textit{exactamente} cómo debe escribirse todo en el programa. Si un elemento está mal escrito no sólo no cumplirá la función que tiene prevista, sino que esto creará también un error que no permitirá al programa ni siquiera ser compilado.
+
+\begin{curiosity}
+    Los \textit{errores de dedo} que se tienen al escribir suelen ser bastante comunes en cualquier redacción general, por lo que se les bautizó como \textit{typo}, abreviatura de \textit{typographical error}, que se traduce a \textit{error tipográfico}. Entonces errores visibles en la redacción general del tipo \textit{a'ngulo}, \textit{generla} o \textit{perfeccionadoG} son errores claros en palabras comunes que se entienden como \textit{typos}. 
+\end{curiosity}
+
+Si se aprendiera a programar de forma autodidacta tomando un libro como guía principal, una metodología aceptada y efectiva compuesta de cosas increíblemente simples, pero que todos los programadores necesitan hacer es:\cite{learnRuby}
+
+\begin{enumerate}
+    \item Haz cada ejercicio.
+    \item Escribe cada ejemplo exactamente como te lo presentan.
+    \item Ejecútalo.
+\end{enumerate}
+
+Puede que haciendo esto no se aprenda realmente a ``programar'' en el sentido que lo definimos antes, pero se por seguro se adquirirán habilidades básicas necesarias para empezar a aprender el lenguaje:\cite{learnRuby}
+
+\begin{itemize}
+    \item \textbf{Leer y escribir}, especialmente los caracteres extraños que para el código son tan comunes.
+    
+    \item \textbf{Atención al detalle}. Esa  habilidad separa a cualquier buen profesional de uno malo. Si no se presta atención a los detalles más minúsculos del trabajo, se perderán elementos clave de lo que se crea. En la programación, así es como se termina con errores y sistemas difíciles de usar.
+    
+    \item \textbf{Detectar diferencias.} Existen herramientas para hacer esto de forma sencilla, pero primero se tiene que entrenar al cerebro de la manera difícil a desarrollar esta habilidad para después usar las herramientas.
+
+    \item \textbf{No copiar y pegar}. Los ejercicios se deben de escribir a mano. Si copias y pegas pierde el sentido realizarlos. El objetivo es entrenar las manos, el cerebro y la mente para aprender a leer, escribir y ver código.
+\end{itemize}
+
+Dependiendo la persona, aprender a programar puede requerir esfuerzos titánicos, entender toda esta abstracción desde cero puede ser un verdadero reto. Al principio, el estudiante no entenderá nada, lo cual es esperable y completamente normal. Tendrá dificultades con las palabras, no sabrá qué símbolos son qué o para qué sirven y todo será muy confuso. Para ser bueno en cualquier cosa hay que practicar todos los días, incluso (y especialmente) cuando se hace mal, y es difícil. Sigue intentándolo y, con el tiempo, será más fácil y divertido.\cite{learnRuby}
+
+\section{¡Hola, mundo!}
+
+El ``¡Hola, mundo!'' es una tradición para el estudiante que se inicia en cualquier forma de programación. Se acostumbró a ser el punto de partida desde el cuál se inicia todo material de aprendizaje, y con cierta razón detrás: si se logra imprimir en pantalla el saludo, significa que el entorno es funcional y, por lo tanto, es apto para empezar a programar. También sirve como muestra de los elementos mínimos que un programa en cierto lenguaje debe tener para funcionar\footnote{Esto también resulta interesante para analizar en un primer contacto con cierto lenguaje. Por ejemplo, lenguajes como Python y JavaScript son capaces de hacer su ``¡Hola, mundo!'' en una sola línea: \texttt{print("¡Hola, mundo!")} y \texttt{console.log("¡Hola, mundo!");} respectivamente. Sin embargo, en lenguajes como C y Java sí hay una cantidad considerable de elementos involucrados que deben escribirse antes de empezar a realizar cualquier cosa.}.
+
+\begin{note}
+    Existen las llamadas \textit{buenas} y \textit{malas prácticas} de programación, que no son más que formas específicas de programar. Las \textit{buenas} prácticas se reducen a hábitos que serán útiles para cumplir 3 objetivos: reducir el costo de mantenimiento, facilitar la escalabilidad, y mantenerse legible. Por otro lado, las \textit{malas} prácticas provocan software frágil, pues priorizan rapidez temporal frente a calidad. Algunos ejemplos son: código espagueti, no original, desordenado, no indentado, entre otros.
+\end{note}
+
+Por parte de este curso, se quiere empezar escribiendo la estructura mínima para crear cualquier programa en C y explicar, hasta donde sea pertinente para el momento actual, los elementos que la componen. Esto también será un ejemplo de la forma de trabajar posterior: se presenta un ejemplo de código, el estudiante lo replica (escribiéndolo a mano en su propio entorno) y nosotros explicamos los conceptos relevantes.
+
+\begin{lstlisting}[
+    caption={Entorno mínimo de un programa en C.},
+    label=lst:entorno
+]
+int main(){ !1!@
+
+    return 0; !2!@
+}
+\end{lstlisting}
+
+El Código \ref{lst:entorno} es completamente válido y es ejecutable (que compila sin errores, y genera un ejecutable válido). La primera línea de código se conoce como la definición de la función \textit{main}, la función principal.\\
+
+\splitpar{
+Como se vio con los diagramas de flujo y pseudocódigo, todo programa tiene un inicio y un final.
+
+Para este punto solo es necesario entender que la línea de código donde se escriba el \code{main()} (\lstmark{1}) indicará el inicio del programa. Todo lo que esté después de la llave (\{) que abre después del \code{main} se entiende como el algoritmo, en el Código \ref{lst:entorno} el espacio en blanco de la línea 2 representa esto; y se sabe que acaba el algoritmo (y el programa) cuando se cierra el par de esta llave, lo que en el Código \ref{lst:entorno} sucede en la línea de código 4.
+
+La última instrucción antes de terminar el programa debe ser siempre \lstmark{2}. Se puede entender directamente como sintaxis para este momento.
+}{
+\lstmark{1} se puede entender como cualquier otra función de C (como se verá en el tema 6), cuyo identificador (\textit{main}) es también una palabra reservada. Esta función además es especial porque es el punto de entrada para la ejecución de cualquier programa, sin importar qué tan grande sea (al trabajar en proyectos multi-archivo solo puede haber \textbf{un} solo método \code{main}).
+
+El valor de retorno de la función \code{main} se puede especificar como \code{void}, sin embargo, no es lo recomendado. Ya que este retorno se utiliza en convención general como el identificador de éxito o error en la ejecución del programa; dejarlo como \code{void} siempre generará un warning y el valor de retorno (\lstmark{2}) \texttt{0} es el código de convención general para indicar que el programa se ejecutó y finalizó de manera exitosa, sin ningún error. 
+}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[c]{0.6\textwidth}
+\begin{lstlisting}[
+    xleftmargin    = 0pt,
+    xrightmargin   = 0pt
+]
+#include<stdio.h> !1!@
+int main(){
+    printf("¡Hola Mundo!"); !2!@
+    return 0;
+}
+\end{lstlisting}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[c]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{hola-mundo.png}
+    \end{minipage}
+    
+    \captionof{lstlisting}{Algoritmo del ``¡Hola, mundo!''.}
+    \label{lst:hola-mundo}
+\end{figure}
+
+El Código \ref{lst:hola-mundo} ya es nuestro ``¡Hola, mundo!'' en lenguaje C. A saber, su único propósito es escribir el saludo en la terminal, ese es toda la definición de nuestro algoritmo.
+
+\begin{curiosity}
+    La biblioteca \texttt{stdio.h} recibe su nombre, como es común, como contracción y abreviaciones de palabras completas. En específico, \textit{stdio} se refiere a \textit{Standard Input/Output}, traducido como \textit{Entrada y salida estándar}. El \texttt{.h} que se puede ver en esta y muchas otras bibliotecas hace referencia a \textit{Header}, \textit{Cabecera}, al final los imports son parte importante de la cabecera del documento en C, junto a otras cosas.
+\end{curiosity}
+
+\splitpar{
+Lo que estaremos viendo a partir de ahora son elementos a los que podemos llamar de forma abstracta herramientas, y cada una cumple un propósito específico, y podemos utilizarlas porque ya están creadas. Estas herramientas vienen integradas dentro de toda la paquetería que instalamos para poder utilizar el lenguaje de programación, sin embargo, por la arquitectura del lenguaje, están \textbf{agrupadas} en cosas que llamamos \textbf{bibliotecas}; y para nosotros\linebreak poder utilizarlas, necesitamos decirle al lenguaje \textit{Oye, quiero usar esta herramienta, pásame el grupo donde las tienes} \textit{disponibles}; lo que hacemos es \textit{importar las bibliotecas} necesarias.
+
+La biblioteca más común entre los programas en C es \texttt{stdio.h} (\lstmark{1}). En ella vienen las herramientas para leer y escribir (además de muchas otras cosas que son de menos visibilidad y uso). Esa es, precisamente, la que importamos para poder escribir nuestro mensaje en el Código \ref{lst:hola-mundo}.
+}{
+Para poder escribir nuestro mensaje en el Código \ref{lst:hola-mundo}, hacemos uso de la función \code{printf} (\lstmark{2}) de la forma que se verá en la Sec. \ref{sec:io}, sin embargo, antes de poder utilizarla necesitamos importar la biblioteca donde se encuentra (\lstmark{1}).
+
+Para importar cualquier biblioteca, es interesante notar que se hace mediante el numeral (\#), lo que significa también que es una instrucción de preprocesamieto. Lo que sucede al hacer el import, es que en el código generado después de la fase de preprocesamiento se copian y pegan todas las líneas de código que la biblioteca contenga, que pueden llegar al orden de las miles de líneas. Es por esta razón que es una muy mala práctica hacer imports que no se utilizan.
+}
+
+\begin{important}
+    \textit{Biblioteca} es al forma correcta de referirse a los imports en la cabecera del programa. Sin embargo, en inglés vienen de la palabra \textit{libraries}, lo que hace natural lo digamos en español como \textit{librerías} de forma incorrecta.
+\end{important}
+
+\section{Variables y tipos de datos primitivos}
+
+Una de las partes fundamentales de cualquier lenguaje de programación es la capacidad de \textbf{guardar información}, pues es básicamente sobre lo que se sostienen los algoritmos, y la forma en la que se puede aprovechar la gran capacidad de cómputo de los dispositivos. 
+
+Para almacenar cualquier tipo de información usamos la memoria de nuestro dispositivo, y no podemos guardar datos indistintamente, ya que necesitamos realizarlo de manera ordenada y estructurada. Cuando realizamos el análisis del problema en el Tema 2 introdujimos la noción de \textit{identificar} los datos de entrada; llevándolo más allá encontraremos la necesidad de identificar también cualquier dato que estemos reutilizando constantemente.
+
+\begin{definition}
+    \begin{term}{Variable}
+    Espacio de memoria reservado para almacenar un valor que puede cambiar durante la ejecución de un programa.
+    \end{term}
+\end{definition}
+
+Una variable es un objeto mutable que guarda información. Tal y como las conocemos en las matemáticas, las variables son elementos que pueden tomar cualquier valor, y a los que podemos asignar uno en específico.
+Todos los ejemplos realizados en el Tema 1 usan variables, pues necesitábamos una manera de representar que íbamos a tener valores, o un lugar para guardar datos de entrada.
+
+\subsection{Identificadores}
+
+Las variables no son las únicas cosas que vamos a tener que nombrar al momento de escribir nuestros programas, nombrar cosas es una actividad muy común y al hacerlo se dice que asignamos un \textbf{identificador}.
+
+Para que nuestro identificador sea válido, deben de seguirse ciertas reglas:
+
+\begin{enumerate}
+    \item \textbf{Son únicos}. Dos elementos no pueden compartir el mismo identificador.
+    \item \textbf{Uso de caracteres válidos.} El identificador solo puede contener caracteres que sean: letras mayúsculas y minúsculas del alfabeto inglés, dígitos del sistema decimal y el guión bajo. 
+    \item \textbf{Deben empezar por una letra.} Aunque después puedan ponerse números y guiones también, estos no pueden ser el primer caracter del identificador.
+    \item \textbf{Es sensible a mayúsculas y minúsculas.} \texttt{miVariable} será reconocida diferente de \texttt{MiVariable}.
+\end{enumerate}
+
+\subsubsection*{Palabras reservadas}
+
+Se les denomina como palabras reservadas a los elementos en un lenguaje de programación que son exclusivos para uso sintáctico o semántico, lo que quiere decir que no podemos usar esas palabras en específico para nombrar variables, funciones, clases, entre otros.
+
+Esta idea se remonta a los propios identificadores, todas las palabras reservadas del lenguaje son identificadores que, como se vio, deben ser únicos por definición. Se puede ver como que son identificadores que no definió el usuario, sino el lenguaje en sí.
+
+Si tienes un perro llamado \textit{Manchas}, no puedes nombrar \textit{Manchas} a otro perro, pues habría ambigüedad a la hora de exclamar su nombre, ya que no sería determinista, pues hay 2 perros con el mismo nombre. Lo mismo ocurre con las palabras reservadas en un lenguaje de programación: si nombraras \texttt{int} a una variable, al mencionarla podría confundirse con el tipo de dato entero.\\
+
+Cada variable es distinta, y también tenemos distintos tipos de variables según el tipo de dato que almacenarán, así la computadora podrá distinguir entre una variable de tipo gato y una variable de tipo suéter.
+El tipo de la variable nos indica el conjunto de valores que puede tomar, y las operaciones que pueden realizarse con ella.
+
+\subsection{Tipos de datos primitivos}
+Los tipos \textit{primitivos} son los que vienen previamente definidos en un lenguaje. Si bien es posible crear los tipos de datos que gustes, todas sus propiedades deberán usar por debajo tipos de datos primitivos.
+El lenguaje C ofrece cinco tipos de datos primitivos:
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.5} % Ajusta el espaciado vertical
+    \begin{tabular}{|l|c|l|l|}
+        \hline
+        \multicolumn{1}{|c|}{\textbf{Tipo de dato}} & \textbf{Tamaño (Bytes)} & \multicolumn{1}{c|}{\textbf{Valor mínimo}} & \multicolumn{1}{c|}{\textbf{Valor máximo}} \\ \hline
+        \texttt{char} & 1 & -128 & 127 \\ \hline
+        \texttt{unsigned char} & 1 & 0 & 255 \\ \hline
+        \texttt{short int} & 2 & -32,768 & 32,767 \\ \hline
+        \texttt{unsigned short int} & 2 & 0 & 65,535 \\ \hline
+        \texttt{int} & 4 & -2,147,483,648 & 2,147,483,647 \\ \hline
+        \texttt{unsigned int} & 4 & 0 & 4,294,967,295 \\ \hline
+        \texttt{long int} & 8 & -9,223,372,036,854,775,808 & 9,223,372,036,854,775,807 \\ \hline
+        \texttt{unsigned long int} & 8 & 0 & 18,446,744,073,709,551,615 \\ \hline
+        \texttt{float} & 4 & $\sim -3.402 \times 10^{38}$ & $\sim 3.402 \times 10^{38}$ \\ \hline
+        \texttt{double} & 8 & $\sim -1.797 \times 10^{308}$ & $\sim 1.797 \times 10^{308}$ \\ \hline
+        \texttt{long double} & 16 & $\sim -1.19 \times 10^{4932}$ & $\sim 1.19 \times 10^{4932}$ \\ \hline
+    \end{tabular}
+    \caption{Tipos de datos primitivos en C con enteros explícitos y reales en notación científica}
+\end{table}
+
+\begin{warning}
+    El límite de los valores que pueden tomar los tipos depende puramente de la cantidad de memoria que usan para guardarlos. Es importante conocerlos con sus restricciones, pues un mal análisis puede dar lugar a errores de \textit{overflow}, que representa tratar de guardar valores fuera de los límites establecidos.
+\end{warning}
+
+\begin{note}
+    Si se quiere profundizar en los tipos de datos primitivos que existen en el lenguaje C, queda de tarea para el estudiante investigar las siguientes bibliotecas: \code{<limits.h>}, \code{<float.h>}, \code{<stdint.h>}, \code{<inttypes.h>}.
+\end{note}
+
+\begin{lstlisting}[
+    caption={Declaraciones de variables con los múltiples tipos de datos primitivos},
+    label=lst:tipos-de-datos
+]
+int main(){
+    // Variable de tipo entero
+    int a = 68;
+    // Variable de tipo flotante (precisión simple) para representar un número real
+    float pi = 3.14159;
+    // Variable de tipo flotante (doble precisión) para representar un número real
+    double d = 1.2345678901234567890;
+    // Variable de tipo caracter
+    char c = '@';
+    
+    // Asignación de una variable entera a otra variable entera
+    int b = a + 37;
+
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:tipos-de-datos} se puede ver la declaración de múltiples variables de distintos tipos de datos primitivos, además de su \textit{inicialización} con valores propios.
+
+\begin{definition}
+    \begin{term}{Inicializar}
+        Asignar un valor a una variable al momento de declararla.
+    \end{term}
+\end{definition}
+
+\begin{warning}
+    Por la definición del lenguaje de programación, al momento de escribir código se esperan coincidencias exactas del conjunto de \textbf{palabras reservadas}. Cualquier forma de escribir que no cumpla esto, dará lugar a un \textit{error} que se vuelve visible al momento de compilar, haciendo que este proceso (la compilación) termine de forma no satisfactoria y no genere el archivo ejecutable. Typos como escribir \texttt{studio} en lugar de \texttt{stdio} hará que se generen errores de compilación.
+\end{warning}
+
+\section{Operadores}
+
+El lenguaje C tiene un conjunto amplio de operadores que se agrupan en familias según el tipo de operación que realizan:
+
+\begin{enumerate}
+    \item \textbf{Aritméticos:} (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}, \texttt{\%}, \texttt{++}, \texttt{--}, más sus versiones de asignación compuesta como \texttt{+=} o \texttt{-=}) efectúan cálculos numéricos.
+
+    \item \textbf{Agrupación:} Paréntesis \texttt{()} alteran el orden natural en que se evalúan las operaciones.
+
+    \item \textbf{Relacionales:} (\texttt{==}, \texttt{!=}, \texttt{<}, \texttt{>}, \texttt{<=}, \texttt{>=}) comparan dos valores y devuelven un resultado lógico.
+
+    \item \textbf{Lógicos:} (\texttt{\&\&}, \texttt{||}, \texttt{!}) combinan o invierten condiciones.
+
+    \item \textbf{Bitwise:} (\texttt{\&}, \texttt{|}, \texttt{\^{}}, \texttt{\~{}}, \texttt{<<}, \texttt{>>}) operan directamente sobre la representación binaria de los números.
+
+    \item \textbf{Asignación:} (\texttt{=}, \texttt{+=}, \texttt{-=}, \texttt{*=}, \texttt{/=}, \texttt{\%=}, \texttt{\&=}, \texttt{|=}, \texttt{\^{}=}, \texttt{<<=}, \texttt{>>=}) almacenan el resultado de una operación en una variable.
+\end{enumerate}
+
+Y otros como \texttt{sizeof}, el ternario \texttt{?:} o la coma cumplen funciones puntuales como obtener el tamaño de un tipo o encadenar expresiones. A estas familias se suman, más adelante, los operadores de \textbf{acceso a memoria} (\texttt{\&}, \texttt{*}, \texttt{[]}, \texttt{.}, \texttt{->}) y los de \textbf{gestión de tipos} (el cast \texttt{(tipo)}), que se estudiarán cuando entren en juego los apuntadores y la conversión entre tipos.
+
+\begin{historicNote}
+     El uso del símbolo \texttt{=} para la asignación proviene de una decisión tomada en los años 50 por John Backus al crear el lenguaje Fortran, y se debe a la disponibilidad del teclado en ese entonces. El equipo de IBM decidió reciclar el símbolo de igualdad previamente establecido en las matemáticas, pues los teclados del momento no incluían símbolos como flechas (\texttt{<-} o \texttt{:=}) en una sola tecla.
+\end{historicNote}
+
+\subsection{Operadores aritméticos}
+
+Los operadores aritméticos del lenguaje C se dividen en tres familias: los \textbf{binarios}, que operan sobre dos operandos; los \textbf{unarios}, que operan sobre uno solo; y los de \textbf{asignación compuesta}, que combinan una operación aritmética con la asignación.
+
+Operadores binarios:
+
+\begin{enumerate}
+    \item \textbf{Suma (\texttt{+}):} \texttt{a + b}.
+    \item \textbf{Resta (\texttt{-}):} \texttt{a - b}.
+    \item \textbf{Multiplicación (\texttt{*}):} \texttt{a * b}.
+    \item \textbf{División (\texttt{/}):} \texttt{a / b}. Con operandos enteros, trunca el resultado hacia cero.
+    \item \textbf{Módulo (\texttt{\%}):} \texttt{a \% b}. Devuelve el residuo de dividir el primer operando entre el segundo; sólo aplica a tipos enteros.
+\end{enumerate}
+
+Operadores unarios:
+
+\begin{enumerate}
+    \item \textbf{Signo positivo unario (\texttt{+}):} \texttt{+a}. Indica que el operando es positivo (por convención no altera el valor).
+    \item \textbf{Signo negativo unario (\texttt{-}):} \texttt{-a}. Invierte el signo del operando.
+\end{enumerate}
+
+Incremento / asinación:
+
+\begin{enumerate}
+    \item \textbf{Incremento (\texttt{++}):} \texttt{a++} o \texttt{++a}. Suma uno al valor del operando.
+    \item \textbf{Decremento (\texttt{--}):} \texttt{a--} o \texttt{--a}. Resta uno al valor del operando.
+    \item \textbf{Suma y asignación (\texttt{+=})}: \texttt{a += b} equivale a \texttt{a = a + b}.
+    \item \textbf{Resta y asignación (\texttt{-=})}: \texttt{a -= b} equivale a \texttt{a = a - b}.
+    \item \textbf{Multiplicación y asignación (\texttt{*=})}: \texttt{a *= b} equivale \texttt{a = a * b}.
+    \item \textbf{División y asignación (\texttt{/=})}: \texttt{a /= b} equivale a \texttt{a = a / b}.
+    \item \textbf{Módulo y asignación (\texttt{\%=})}: \texttt{a \%= b} equivale a \texttt{a = a \% b}.
+\end{enumerate}
+
+\subsection{Jerarquía de operación}
+
+Fuera de estos operadores aritméticos, C cuenta con un único \textbf{operador de agrupación}: los \textbf{paréntesis} (\texttt{()}). Sirven para alterar el orden natural en que se evalúan las operaciones, forzando a que una parte de la expresión se compute primero. Por ejemplo, en \texttt{2 + 3 * 4} el resultado es \texttt{14} (la multiplicación va primero por precedencia), pero en \texttt{(2 + 3) * 4} el resultado es \texttt{20} (los paréntesis fuerzan a la suma a evaluarse antes que la multiplicación).
+
+El orden en que se evalúan los operadores aritméticos en C está fijado por su \textbf{precedencia}: cuando una expresión contiene varios operadores, los de mayor precedencia se aplican antes que los de menor, independientemente del orden en que aparezcan escritos. Cuando dos operadores comparten la misma precedencia, el orden de aplicación lo decide la \textbf{asociatividad}, que indica si se agrupan de izquierda a derecha o de derecha a izquierda.
+
+De mayor a menor precedencia, los operadores aritméticos se ordenan así:
+
+\begin{enumerate}
+    \item \textbf{Postfijos} (\texttt{a++}, \texttt{a--}): son los de mayor precedencia entre los aritméticos; se evalúan antes que cualquier otro.
+    \item \textbf{Unarios} (\texttt{+a}, \texttt{-a}, \texttt{++a}, \texttt{--a}): operan sobre un solo operando.
+    \item \textbf{Multiplicativos} (\texttt{*}, \texttt{/}, \texttt{\%}): primer nivel entre operaciones binarias.
+    \item \textbf{Aditivos} (\texttt{+}, \texttt{-} binarios): nivel intermedio.
+    \item \textbf{Asignación} (simple \texttt{=} y compuestas \texttt{+=}, \texttt{-=}, \texttt{*=}, \texttt{/=}, \texttt{\%=}): la menor de todas las precedencias aritméticas.
+\end{enumerate}
+
+La asociatividad indica cómo se encadenan los operadores de igual precedencia. La mayoría de los operadores aritméticos son \textbf{asociativos por la izquierda}, es decir, se agrupan de izquierda a derecha. Por ejemplo, \texttt{10 - 3 - 2} se evalúa como \texttt{(10 - 3) - 2}, dando \texttt{5}, y no como \texttt{10 - (3 - 2)}, que daría \texttt{9}. La asignación --incluidas las compuestas-- es la excepción: es \textbf{asociativa por la derecha}, de modo que \texttt{a = b = c = 5} se evalúa como \texttt{a = (b = (c = 5))}.
+
+Para cerrar, algunos ejemplos típicos:
+
+\begin{itemize}
+    \item \texttt{2 + 3 * 4} se evalúa como \texttt{2 + (3 * 4)} = \texttt{14}, porque la multiplicación tiene mayor precedencia que la suma.
+    \item \texttt{-3 * 4} se evalúa como \texttt{(-3) * 4} = \texttt{-12}, porque el unario negativo tiene mayor precedencia que la multiplicación.
+    \item \texttt{int a = 5; a += 3 * 2;} equivale a \texttt{a = a + (3 * 2)} = \texttt{11}, porque la asignación compuesta tiene la precedencia más baja de los aritméticos.
+    \item \texttt{int a = 5; int b = a++;} asigna \texttt{5} a \texttt{b} y deja \texttt{a} en \texttt{6}, porque el postfijo devuelve el valor original antes de modificar la variable.
+\end{itemize}
+
+\begin{lstlisting}[
+    caption={Operaciones aritméticas con variables enteras.},
+    label=lst:operadores
+]
+#include <stdio.h>
+int main(){
+    // Aritméticos y Asignación
+    int a = 10, b = 3;
+    int zum = a + b;
+    int mod = a % b;
+    // Incremento y Decremento
+    int idx = 5;
+    int pre_inc = ++idx;
+    int post_inc = idx++;
+    // Agrupación
+    int x = 0, y = 100;
+    int z = x + (y - x) / 2;
+    // Bitwise
+    int pot = a << 1;
+    int div = y >> 1;
+    int odd = a & 1;
+    // Asignación Compuesta
+    a += 5;
+    b *= 2;
+
+    return 0;
+}
+\end{lstlisting}
+
+\section{Conversión entre tipos de datos}
+
+En los programas reales los tipos de las variables rara vez coinciden: se suman números enteros con decimales, se asignan resultados a una variable de otro tipo, se hacen divisiones esperando un resultado con precisión fraccionaria. Para que todo esto funcione, el lenguaje C convierte valores de un tipo a otro, y lo hace de dos formas distintas: de manera \textbf{implícita}, cuando el compilador detecta que la operación lo necesita y la aplica automáticamente, y de manera \textbf{explícita}, cuando el programador la fuerza mediante una sintaxis especial llamada \textbf{cast}.
+
+\subsection{Conversión implícita}
+
+El caso más común es la conversión que el compilador hace de forma automática, sin que tengamos que escribir nada especial. Cuando en una misma expresión aparecen operandos de tipos distintos, el compilador los convierte a un tipo común antes de hacer la operación, eligiendo siempre el tipo más amplio de los involucrados para no perder información.
+
+Por ejemplo, si sumamos un \texttt{int} con un \texttt{double} como muestra el Código \ref{lst:conv-implicita-1}, en \lstmark{1} \texttt{a} se convierte a 5.0, luego se hace 5.0 + 2.0 = 7.0.
+
+\begin{lstlisting}[
+    caption={Conversión implícita de \texttt{int} a \texttt{double} en una suma mixta.},
+    label=lst:conv-implicita-1
+]
+int a = 5;
+double b = 2.0;
+double c = a + b; !1!@
+\end{lstlisting}
+
+En el Código \ref{lst:conv-implicita-1}, antes de la suma, \texttt{a} (un \texttt{int}) se convierte momentáneamente a \texttt{double}. La operación se hace en formato \texttt{double}, y el resultado (\texttt{7.0}) se guarda en \texttt{c}, también \texttt{double}. Sin la conversión automática, esta operación no podría hacerse en absoluto: sumar un número entero y uno decimal no tiene sentido si ambos conservan su tipo original.
+
+La jerarquía típica de promoción, de menor a mayor capacidad, es la siguiente:
+
+\begin{table}[htbp]
+    \centering
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Si está presente alguno de estos tipos...} & \textbf{...el otro operando se convierte a ese tipo.} \\
+        \hline
+        \texttt{long double} & \texttt{long double} \\
+        \hline
+        \texttt{double} & \texttt{double} \\
+        \hline
+        \texttt{float} & \texttt{float} \\
+        \hline
+        \texttt{long long} / \texttt{unsigned long long} & \texttt{long long} (o \texttt{unsigned long long}) \\
+        \hline
+        \texttt{long} / \texttt{unsigned long} & \texttt{long} (o \texttt{unsigned long}) \\
+        \hline
+        \texttt{int} / \texttt{unsigned int} & \texttt{int} (o \texttt{unsigned int}) \\
+        \hline
+        \texttt{short}, \texttt{char}, etc. (tipos menores) & \texttt{int} \\
+        \hline
+    \end{tabular}
+    \caption{Jerarquía de promoción usual en operaciones aritméticas en C.}
+    \label{tab:promocion}
+\end{table}
+
+En la práctica, los dos casos que más se ven son: tipos enteros pequeños (\texttt{char}, \texttt{short}) que se promueven a \texttt{int} antes de cualquier operación, y tipos enteros en presencia de tipos flotantes (\texttt{float}, \texttt{double}), donde el entero se convierte al tipo flotante. Por ejemplo, como se muestra en el Código \ref{lst:promocion-char}.
+
+\begin{lstlisting}[
+    caption={Promoción entera de \texttt{char} a \texttt{int} al sumar dos caracteres.},
+    label=lst:promocion-char
+]
+char a = 'A';  // 'A' tiene valor ASCII 65
+char b = 'B';  // 'B' tiene valor ASCII 66
+int c = a + b; // c vale 131, no un char (la suma se hace en int)
+\end{lstlisting}
+
+\subsection{Conversión explícita (\textit{cast})}
+
+En ciertas ocasiones la conversión automática no da el resultado que queremos. Para esos casos existe el \textbf{cast}, una sintaxis con paréntesis que le pide al compilador \textit{convierte este valor a este tipo antes de seguir}. La forma general es:
+
+\begin{lstlisting}
+(tipo)expresión
+\end{lstlisting}
+
+\noindent Un ejemplo clásico del cast es forzar la división para que sea de punto flotante:
+
+\begin{lstlisting}[
+    caption={Formas de castear a un resultado flotante, una división entre enteros.},
+    label=lst:cast-division
+]
+int a = 7;
+int b = 2;
+!1!@ double r1 = a / b;            // 3.0
+!2!@ double r2 = (double)a / b;    // 3.5
+!3!@ double r3 = a / (double)b;    // 3.5
+!4!@ double r4 = (double)(a / b);  // 3.0
+\end{lstlisting}
+
+Lo que ocurre en cada una de las cuatro asignaciones del Código \ref{lst:cast-division}:
+
+\begin{enumerate}
+    \item La trampa más sutil está en \lstmark{4}, \texttt{(double)(a / b)}. Los paréntesis del \textit{cast} no contienen toda la expresión \texttt{a / b}, sino sólo el resultado de la división entera, que vale \texttt{3}. Sólo entonces el cast convierte ese \texttt{3} entero a \texttt{3.0} de tipo \texttt{double}, pero ya es demasiado tarde: la parte fraccionaria se perdió antes de que el cast pudiera hacer nada. El resultado final guardado es \texttt{3.0}, no \texttt{3.5}. Es la trampa más común cuando uno empieza a mezclar tipos, y la razón por la que el cast no es una varita mágica que arregla todo en cualquier lugar de la expresión.
+
+    \item Por contraste, en \lstmark{2} y \lstmark{3} sí dan el resultado correcto (\texttt{3.5}). La diferencia entre una y otra es sólo \textit{dónde} se coloca el cast: en \texttt{r2} (\texttt{(double)a / b}) el operando izquierdo se convierte a \texttt{double} \textit{antes} de la división; en \texttt{r3} (\texttt{a / (double)b}) es el operando derecho. Cualquiera de las dos funciona mientras el cast se aplique \textit{antes} de la división, y no después.
+
+    \item Por último, la línea de \lstmark{1} (\texttt{a / b}) muestra el comportamiento por defecto: como ambos operandos son \texttt{int}, C hace una división entera y descarta la parte fraccionaria, dando \texttt{3}. Aunque la variable destino sea \texttt{double}, la promoción ocurre \textit{después} de la división, y para entonces ya se perdió el \texttt{.5}. El resultado guardado es \texttt{3.0}, no \texttt{3.5}.
+\end{enumerate}
+
+\textbf{Dónde} se ponga el cast importa mucho, porque el cast tiene efecto sólo a partir de donde se coloque. En \texttt{r2} y \texttt{r3}, una sola variable se convierte antes de la división; en \texttt{r4}, la división entera entre \texttt{a} y \texttt{b} ya descartó la parte fraccionaria antes de que el cast pueda hacer nada, por lo que el resultado sigue siendo \texttt{3.0}.
+
+\section{Lectura y escritura}
+\label{sec:io}
+
+Ya importamos la biblioteca \texttt{stdio.h} y usamos la función \texttt{printf} para imprimir un mensaje en pantalla. Esa misma biblioteca cubre una de las partes más importantes en el análsis de nuestro problema: entrada y salida. Ofrece las dos funciones principales para interactuar con el usuario, una para escribir datos hacia la pantalla (\code{printf}) y otra para leer datos desde el teclado (\code{scanf}). Las dos comparten la misma idea de funcionamiento: una cadena de \textbf{formato} que mezcla texto fijo con marcas especiales que indican dónde y cómo se insertan los valores de las variables.
+
+\subsection*{Salida de datos: \texttt{printf}}
+
+La función \texttt{printf} ya la conocemos: imprime texto en la pantalla (técnicamente, lo escribe en la \textbf{salida estándar}, que es el destino al que el sistema operativo dirige la salida por defecto). Su forma general es:
+
+\begin{lstlisting}
+printf("formato", argumentos opcionales);
+\end{lstlisting}
+
+Donde \texttt{"formato"} es una cadena de texto fija entre comillas dobles, y los argumentos opcionales son valores o variables cuyos textos se quieran intercalar.
+
+Si lo único que se quiere es imprimir un mensaje literal, basta con la cadena de formato:
+
+\begin{lstlisting}
+printf("Hola, mundo\n");
+\end{lstlisting}
+
+Aquí la cadena es ``Hola, mundo \textbackslash n'': el \texttt{\textbackslash n} es una \textbf{secuencia de escape}, una combinación de dos caracteres (\texttt{\textbackslash} y una letra) que C interpreta como un solo carácter especial. En este caso, \texttt{\textbackslash n} representa un salto de línea: hace que el siguiente texto impreso aparezca en la línea de abajo. Las secuencias de escape más comunes son:
+
+\begin{itemize}
+    \item \texttt{\textbackslash n}: salto de línea.
+    \item \texttt{\textbackslash t}: tabulador horizontal.
+    \item \texttt{\textbackslash\textbackslash}: una diagonal inversa literal.
+    \item \texttt{\textbackslash "}: una comilla doble (útil cuando la cadena está delimitada por comillas dobles).
+\end{itemize}
+
+Cuando lo que se quiere es imprimir el \textbf{valor de una variable} (ya no sólo texto fijo), en la cadena de formato se insertan \textbf{especificadores de formato}, marcadores que indican \textit{dónde} y \textit{de qué tipo} se imprimirá un valor. Cada especificador empieza con \texttt{\%} seguido de una letra que indica el tipo de dato. Los principales son:
+
+\begin{itemize}
+    \item \texttt{\%i} o \texttt{\%d}: imprime un \texttt{int} como número decimal.
+    \item \texttt{\%f}: imprime un \texttt{float} o \texttt{double} como número decimal.
+    \item \texttt{\%c}: imprime un único carácter (\texttt{char}).
+    \item \texttt{\%s}: imprime una \textbf{cadena} de caracteres (se verá más adelante).
+\end{itemize}
+
+Cuando hay uno o más especificadores en la cadena, se sustituyen, en orden, por los argumentos adicionales que se le pasan a \texttt{printf}:
+
+\begin{lstlisting}
+int edad = 25;
+printf("Tengo %i años\n", edad);
+\end{lstlisting}
+
+Aquí, \texttt{\%i} se sustituye por el valor de \texttt{edad} (\texttt{25}), produciendo el texto: ``Tengo 25 años''. Si hay varios especificadores, hace falta el mismo número de argumentos en el mismo orden:
+
+\begin{lstlisting}
+int a = 3, b = 7;
+printf("a vale: %i, b vale: %i", a, b);
+\end{lstlisting}
+
+Resultado: ``a vale: 3, b vale: 7''.
+
+\begin{curiosity}
+    Es común usar indistintamente \texttt{\%d} y \texttt{\%i} para imprimir enteros: en \texttt{printf} son equivalentes. La diferencia histórica es que \texttt{\%d} significa ``decimal'' y \texttt{\%i} significa ``integer'', pero como no existen otros formatos estándar para números enteros, ambas letras hacen lo mismo. En \texttt{scanf}, en cambio, sí pueden diferenciarse en cómo interpretan prefijos como \texttt{0x} o \texttt{0}, aunque en este curso no profundizamos en eso.
+\end{curiosity}
+
+\subsection*{Entrada de datos: \texttt{scanf}}
+
+Si \texttt{printf} escribe datos hacia el usuario, \texttt{scanf} los lee desde el usuario. Su forma general es:
+
+\begin{lstlisting}
+scanf("formato", &variable);
+\end{lstlisting}
+
+Donde el formato indica qué tipo de dato se espera, y la variable es \textit{dónde} se guardará lo que el usuario teclee. La sintaxis es similar a \texttt{printf}, pues usa los mismos especificadores de formato vistos, pero con dos diferencias importantes:
+
+\begin{enumerate}
+    \item Hay que escribir el símbolo \texttt{\&} antes del nombre de la variable. La razón técnica es que \texttt{scanf} necesita saber \textit{dónde} en la memoria del computador guardar el dato, no sólo qué variable usar; el operador \texttt{\&} (``ampersand'') obtiene esa dirección. Por ahora basta con recordar que \texttt{scanf} lo pide.
+
+    \item El conjunto de especificadores válidos es ligeramente más estricto. Para los tipos básicos:
+    \begin{itemize}
+        \item \texttt{\%i} o \texttt{\%d}: lee un entero y lo guarda en un \texttt{int}.
+        \item \texttt{\%f}: lee un flotante y lo guarda en un \texttt{float} (para leer un \texttt{double} en \texttt{scanf} es necesario \texttt{\%lf}).
+        \item \texttt{\%c}: lee un único carácter y lo guarda en un \texttt{char}.
+    \end{itemize}
+\end{enumerate}
+
+Un ejemplo muy usual de cómo suelen utilizarse \code{scanf} y \code{printf} al solicitar datos al usuario se muestra en el Código \ref{lst:ej-io-1}.
+
+\begin{lstlisting}[
+    caption={Uso de ambas funciones de entrada y salida combiandas.},
+    label=lst:ej-io-1
+]
+int edad;
+printf("¿Cuál es tu edad?");
+scanf("%i", &edad);
+printf("Tienes %i años.\n", edad);
+\end{lstlisting}
+
+En la primera línea declaramos la variable. En la segunda, \texttt{printf} muestra la pregunta. En la tercera, \texttt{scanf} lee lo que el usuario teclee y lo guarda en la dirección de \texttt{edad}. En la cuarta, \texttt{printf} usa el valor capturado para imprimir el resultado.
+
+Juntando ambas funciones, un programa completo de lectura y escritura se puede ver en el Código \ref{lst:ej-io-2}.
+
+
+\begin{figure}[htbp]
+    \centering
+    \begin{minipage}[c]{0.6\textwidth}
+\begin{lstlisting}[
+    xleftmargin    = 0pt,
+    xrightmargin   = 0pt
+]
+#include <stdio.h>
+int main() {
+    int edad;
+    int anio;
+    printf("¿Cuál es tu edad? ");
+    scanf("%i", &edad);
+    anio = 2026 - edad;
+    printf("Naciste aproximadamente en el año %i.\n", anio);
+    return 0;
+}
+\end{lstlisting}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[c]{0.31\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Edad.png}
+    \end{minipage}
+    
+    \captionof{lstlisting}{Algoritmo para calcular el año de nacimiento.}
+    \label{lst:ej-io-2}
+\end{figure}
+
+Si el usuario teclea \texttt{20}, el programa imprimirá ``Naciste aproximadamente en 2006''. La operación aritmética (\texttt{2026 - edad}) usa el valor capturado por \texttt{scanf}, mostrando el flujo completo: pedirle un dato al usuario, guardarlo en una variable, procesarlo con operaciones normales y mostrar el resultado.
+
+\begin{warning}
+Una omisión muy común al aprender \code{scanf} es olvidar el \texttt{\&} antes del nombre de la variable. El código \code{scanf("\%i", edad);} (sin \texttt{\&}) produce un error críptico al compilar, recordar siempre que \code{scanf} va con \texttt{\&} antes de la variable, es el operador que indica la \textbf{dirección de memoria} de la variable en la que se quiere leer el valor.
+\end{warning}
+
+\section{Comentarios}
+
+Los comentarios son una parte esencial de todo lenguaje de programación. Su propósito es poder escribir texto que no se ejecute. En general, los comentarios no se toman en consideración para nada, no cumplen el resto de definiciones vistas para los lenguajes de programación, no entran en la noción de palabras reservadas, no son instrucciones de código, existen para ser ignorados por la máquina.
+
+Aún así, cumplen roles muy importantes dentro de la escritura de código: explicar lo que hace una sección complicada, dejar constancia del porqué de cada decisión de diseño, separar visualmente partes del archivo, deshabilitar temporalmente un fragmento sin borrarlo, o simplemente dejar una nota para quien venga después (incluido uno mismo tiempo más tarde).
+
+En C existen dos formas de escribir comentarios:
+
+\begin{enumerate}
+    \item \textbf{Comentario de una sola línea}: Comienza con dos diagonales consecutivas (\texttt{//}) y se extiende hasta el final de la línea en cuestión; el compilador ignora desde las dos diagonales hasta el salto de línea, sin afectar a las líneas siguientes.
+
+    \item \textbf{Comentario de varias líneas}: Delimitado por una pareja de marcadores: \texttt{/*} para abrir y \texttt{*/} para cerrar. Cualquier texto entre ambas marcas, sin importar cuántos saltos de línea abarque, queda ignorado por el compilador, aunque abarque cientos de líneas o sólo unos pocos caracteres.
+\end{enumerate}
+
+En el Código \ref{lst:comentarios} se pueden ver los dos estilos dentro de un programa válido y ejecutable. Destaca el comentario en \lstmark{1}, en donde los dos comentarios de varias líneas que están \textit{después} del \texttt{return 0;}, pues aunque están en una zona que la ejecución del programa nunca alcanza, el compilador los acepta sin problemas, porque son texto ignorado, no código que validar. Esa es una de las propiedad que vuelve útiles a los comentarios: no se ejecutan, así que pueden colocarse en cualquier parte.
+
+\begin{lstlisting}[
+    caption={\textit{¡Hola Mundo!} con comentarios.},
+    label=lst:comentarios
+]
+// Hola mundo
+#include<stdio.h>
+// Esto es un comentario
+int main(){
+    printf("¡Hola Mundo!\n");
+    /*
+    Esto es 
+    un comentario
+    en varias líneas
+    */
+
+    return 0;
+    !1!@ /*
+    Podemos ver que
+    no afectan a
+    la ejecución
+    del programa
+    */
+}
+\end{lstlisting}
+
+En términos de estilo, los buenos comentarios explican \textit{el porqué} más que \textit{lo que hace el código}: el código en sí ya muestra qué hace, pero rara vez deja ver por qué se eligió esa solución o qué partes son las importantes. Un buen comentario no repite lo que la línea dice; añade información que la línea no puede expresar por sí sola.
+
+\stepcounter{section}
+\renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
+\addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
+\bibliographystyle{IEEEtran}
+\bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+
+\end{document}

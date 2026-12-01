@@ -7,6 +7,10 @@ compile-report*
 # Specialized compilation file
 build/*
 
+# Generated deliverables and compilation reports (by 'fractal') (Makefile output)
+products/
+reports/
+
 ## Core latex/pdflatex auxiliary files:
 *.aux
 *.lof

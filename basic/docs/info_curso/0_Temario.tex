@@ -1,0 +1,118 @@
+\documentclass{article}
+
+\input{config/preamble}
+\graphicspath{{shared-media/logos/}{basic/media/}}
+\setlist[enumerate,1]{label=\textbf{\arabic*.}, font=\bfseries}
+\geometry{
+    includehead,
+    nomarginpar,
+    headheight = 3.3cm,
+    top = 1cm,
+    left = 3cm,
+    right = 3cm,
+    bottom = 3cm,
+    footskip = 30pt
+}
+\pagestyle{fancy}
+\fancyhead{}\fancyfoot{}
+\fancyhead[L]{\includegraphics[height=2.8cm,keepaspectratio]{fi_color.png}}
+\fancyhead[C]{\Large Facultad de Ingeniería \\[5mm] \textbf{Departamento de Computación} \\ Cursos Intersemestrales \vfill}
+\fancyhead[R]{\vspace{8mm}\includegraphics[width=2.7cm,keepaspectratio]{ing_compu.png}}
+\renewcommand{\headrulewidth}{1pt}
+\fancyfoot[C]{\thepage}
+
+\begin{document}
+
+\large
+
+\begin{center}
+    {\Huge Temario - Introducción a la programación con lenguaje C } \\[5mm]
+    \textcolor{darkgray}{\Large Facultad de Ingeniería UNAM} \\[1cm]
+\end{center}
+
+\hfill \textbf{Duración:} 20 horas. \\
+
+\noindent\textbf{Objetivo general:} Al finalizar el curso, el alumno habrá adquirido una perspectiva general sobre la programación como herramienta para desarrollar proyectos propios, así como una base sólida en la sintaxis, semántica y particularidades del lenguaje C y su aplicación bajo buenas prácticas de programación.\\
+
+\begin{enumerate}
+    \item \textbf{Introducción a la programación}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item ¿Qué es la programación?
+            \item Usos de la programación.
+            \item Panorama de la programación.
+            \item Conceptos básicos.
+            \item Representación de la información.
+        \end{enumerate}
+    \item \textbf{Preparando el entorno de desarrollo en C}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item ¿Por qué C?
+            \item Compiladores de C.
+            \item Entornos de desarrollo integrados.
+            \item Proceso de compilación.
+        \end{enumerate}
+    \item \textbf{Sintaxis básica}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item ¡Hola, mundo!
+            \item Variables y tipos de datos primitivos.
+            \item Operadores.
+            \item Conversión entre tipos de datos.
+            \item Lectura y escritura.
+            \item Comentarios.
+            \newpage
+        \end{enumerate}
+    \item \textbf{Estructuras de control}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item Operadores lógicos.
+            \item Estructuras condicionales.
+            \item Estructuras iterativas.
+        \end{enumerate}
+    \item \textbf{Arreglos}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item Declaración e inicialización de arreglos.
+            \item Acceso e iteración sobre arreglos.
+            \item Lectura y escritura de arreglos.
+            \item Cadenas de caracteres.
+            \item Arreglos multidimensionales.
+        \end{enumerate}
+    \item \textbf{Funciones}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item Definición de funciones.
+            \item Parámetros y argumentos.
+            \item Tipos de retorno.
+            \item Recursividad.
+        \end{enumerate}
+    \item \textbf{Apuntadores}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item Apuntadores a variables.
+            \item Operador indirección.
+            \item Arreglos como apuntadores.
+            \item Paso de variables por valor y por referencia.
+            \item Apuntadores múltiples.
+        \end{enumerate}
+    \item \textbf{Tipos de datos abstractos}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item Tipo de dato estructura.
+            \item Alias para tipos de datos.
+            \item Miembros como apuntadores.
+        \end{enumerate}
+    \item \textbf{Memoria dinámica}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item Memoria estática y dinámica.
+            \item Funciones de gestión de memoria.
+            \item Arreglos dinámicos.
+        \end{enumerate}
+    \item \textbf{Complementos útiles al lenguaje}
+        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+            \item Declaración de constantes.
+            \item Proyectos multiarchivo.
+            \item Bibliotecas propias.
+            \item Buenas prácticas de programación.
+            \item Operadores a nivel de bits.
+            \item Comentarios de documentación.
+            \item Lectura y escritura de archivos.
+            \item Bibliotecas de uso conveniente.
+            \item Generación de números pseudo-aleatorios.
+        \end{enumerate}
+\end{enumerate}
+
+\end{document}

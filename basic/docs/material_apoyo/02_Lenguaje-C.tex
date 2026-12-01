@@ -1,0 +1,356 @@
+\documentclass{article}
+
+\input{config/preamble}
+\graphicspath{{shared-media/}{shared-media/logos/}{basic/media/02_C}}
+\newcommand{\doctitle}{\topicnumber. Preparando el entorno de desarrollo en C}
+\input{config/header}
+
+\begin{document}
+\newcommand{\topicnumber}{2}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{¿Por qué C?} \
+
+Antes de empezar a programar en C, vale la pena hacer una pausa y preguntar: ¿por qué C y no otro lenguaje? El ecosistema actual ofrece opciones más modernas, más amigables para principiantes, o más populares en ciertos nichos. Para responderlo nos hemos apoyado en cinco fuentes públicas que miden, desde distintos ángulos, qué tanto se usa, se busca y se admira cada lenguaje. Cada una aporta una pieza del rompecabezas; juntas dan una visión bastante completa del lugar de C en la industria hoy.\cite{stackoverflow,octoverse,tiobe,googleTrends}
+
+\subsubsection*{Google Trends}
+
+Google Trends mide el interés de búsqueda relativo a lo largo del tiempo. Registra cuántas búsquedas se hacen en Google sobre un tema en particular y las normaliza en una escala de \textbf{0 a 100}, donde 100 representa el pico de popularidad dentro del periodo y los demás valores se expresan como porcentaje de ese pico. La Imagen \ref{fig:google-trends} muestra, para los últimos cinco años, las búsquedas en México de los términos \textit{C (Programming language)}, \textit{Python}, \textit{Java} y \textit{JavaScript}. Las cifras no son absolutas: comparan entre sí dentro del mismo intervalo, así que una caída en C sólo significa que perdió terreno ante su propio máximo, no que la gente haya dejado de buscarla. Lo interesante de la gráfica es que las cuatro líneas se mantienen relativamente estables en sus propios niveles: C tiene un público fiel y constante, no es la más buscada ni la menos, y eso en sí mismo es información útil. Las modas suben y bajan, pero C se queda.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=1\linewidth]{google-trends.png}
+    \caption{Tendencias de búsqueda de \textit{C (Programming language)} en Google en los últimos 5 años, comparado con \textit{Python}, \textit{Java} y \textit{JavaScript}. \cite{googleTrends}}
+    \label{fig:google-trends}
+\end{figure}
+
+\subsubsection*{Stack Overflow Developer Survey}
+
+Cada año, Stack Overflow, uno de los foros de preguntas y respuestas sobre programación más grandes del mundo, con decenas de millones de usuarios mensuales, realiza una encuesta masiva entre desarrolladores profesionales y aprendices; en su edición 2025 superó los 65\,000 encuestados. La Imagen \ref{fig:stack-overflow-suvery} muestra dos rankings derivados de esa encuesta. La gráfica de la izquierda, \textit{Most popular technologies}, lista los lenguajes con los que los encuestados declaran \textbf{trabajar profesionalmente}: es una medida de uso real, expresada como porcentaje de los encuestados. La de la derecha, \textit{Admired and desired}, lista los lenguajes que los desarrolladores \textbf{quieren} usar o admiran, junto a los que ya usan: es una medida de aspiración, también en porcentaje. La combinación de ambas es útil porque un lenguaje puede ser popular (muchos lo usan por necesidad) sin ser admirado (nadie lo elegiría de nuevo), o viceversa. C aparece consistentemente entre los más usados y entre los más admirados, lo que indica que, además de estar vigente, la comunidad lo valora.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=0.45\linewidth]{stackoverflow-dev-survey-2025-admired-and-desired.png}
+    \includegraphics[width=0.46\linewidth]{stackoverflow-dev-survey-2025-most-popular-technologies.png}
+    \caption{Ranking de lenguajes en tecnologías más populares del 2025 según el \textit{2025 Developer Survey} de Stack Overflow.\cite{stackoverflow}}
+    \label{fig:stack-overflow-suvery}
+\end{figure}
+
+\subsubsection*{GitHub Octoverse}
+
+GitHub es la plataforma de alojamiento de código más grande del mundo, con cientos de millones de repositorios. Cada año publica un informe llamado \textit{Octoverse} con estadísticas agregadas de uso de lenguajes, frameworks, herramientas y prácticas, derivadas de la actividad real de la plataforma. La Imagen \ref{fig:octoverse} muestra el top de lenguajes por uso en GitHub entre 2023 y 2025, ordenado por la cantidad de código contribuida en cada uno. A diferencia de las encuestas de opinión, esta medida es puramente observacional: cuenta repositorios, commits, contribuidores activos, y otros datos objetivos. C figura consistentemente entre los lenguajes más usados, en buena medida por su presencia en el kernel de Linux, en sistemas embebidos, en bibliotecas de bajo nivel y en la base de código de proyectos open source clásicos. La gráfica de Octoverse confirma que, en el mundo del software real, C sigue siendo un lenguaje fundamental.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=1\linewidth]{octoverse-2025-top-programming-languages.jpeg}
+    \caption{Lenguajes de programación más usados entre 2023 y 2025 en GitHub.\cite{octoverse}}
+    \label{fig:octoverse}
+\end{figure}
+
+\subsubsection*{TIOBE Index}
+
+El TIOBE Software Index es, quizás, el ranking de lenguajes de programación más antiguo y citado. Se publica mensualmente desde 2001 y se calcula a partir del número de resultados en distintos motores de búsqueda, menciones en redes sociales, presencia en catálogos de cursos, y otras señales de visibilidad, no de uso directo. El resultado es un \textbf{rating en porcentaje} para cada lenguaje, donde 100\,\% sería la presencia absoluta y los valores típicos están entre el 1\,\% y el 20\,\%.\cite{tiobeDefinition} La Imagen \ref{fig:tiobe} muestra dos gráficas: la primera (a) muestra la evolución completa del índice desde 2002 hasta 2025, con todos los lenguajes compitiendo por el primer lugar; la segunda (b) enfoca específicamente la curva de C, mostrando cómo se ha mantenido estable en torno al 10-15\,\% de rating durante más de dos décadas, lo que es excepcional para cualquier tecnología. C ha ocupado el primer o segundo lugar prácticamente durante todo ese tiempo, con breves picos de otros lenguajes (Java en la década de 2010, Python en la de 2020) que nunca lo llegaron a desplazar permanentemente.
+
+Una advertencia importante: el TIOBE Index es una medida de visibilidad, no de uso efectivo. Un lenguaje puede ser muy visible pero estar decayendo, o viceversa. Por eso se complementa con las otras fuentes que vimos: Google Trends (interés de búsqueda), Stack Overflow (encuestas de desarrolladores), GitHub Octoverse (uso real en proyectos). Las cuatro fuentes coinciden en señalar que C sigue siendo un lenguaje vivo, aprendido, usado y admirado.
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=1\linewidth]{tiobe-index-full.png}
+    \includegraphics[width=1\linewidth]{tiobe-index-c.jpeg}
+    \caption{C en el rating de los lenguajes de programación entre 2002 y 2025 según TIOBE.\cite{tiobeDefinition}}
+    \label{fig:tiobe}
+\end{figure}
+
+\subsubsection*{TIOBE Top 10}
+
+La Figura \ref{fig:tiobe-top-10} muestra la instantánea más reciente del TIOBE: el top 10 de lenguajes a junio de 2026, otra vez en porcentaje. C aparece en el segundo lugar, sólo detrás de Python, y muy por encima del resto. Es la primera vez en muchos años que C se acerca tanto al primer puesto: la razón principal es el auge de los sistemas embebidos, el Internet de las Cosas, la programación de bajo nivel para hardware especializado y, paradójicamente, el crecimiento de los lenguajes que se compilan a C o que corren sobre máquinas virtuales escritas en C. En otras palabras, C no es sólo un lenguaje que se enseña: es la base oculta sobre la que está construida una porción enorme del software que usamos todos los días.\cite{tiobe}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=1\linewidth]{tiobe-top-10.png}
+    \caption{Top 10 lenguajes de programación hasta junio del 2026.\cite{tiobe}}
+    \label{fig:tiobe-top-10}
+\end{figure}
+
+\subsection{Entonces, ¿dónde está C?}
+
+Es importante saber leer los resultados, si uno se va con cierta finta, al ver la Imagen \ref{fig:octoverse}\cite{octoverse}, podría pensar que el lenguaje salió del Top 10 y entonces ya no es relevante ni utilizado debido a eso. Esto refleja que, si bien C ya no es el lenguaje que típicamente se elige para construir las las aplicaciones finales que el usuario ve en su pantalla, eso no significa que sea irrelevante. Todo lo contrario: en buena medida, C es el lenguaje sobre el que están construidas las capas más profundas del software moderno. Lo que cambió no es su importancia, sino su visibilidad: C se fue a los sótanos, y desde ahí sigue sosteniendo la casa entera. Es poco probable que a día de hoy entres a trabajar a una empresa de desarrollo y te pongan a trabajar con C, o que lo eligas para iniciar tu proyecto desde cero, pero no por esto es poco conveniente aprenderlo, o empezar a programar con C.
+
+\subsection{¿Dónde se usa C hoy?}
+
+El kernel de Linux, el núcleo del sistema operativo que corre en la mayoría de los servidores de internet, en supercomputadoras, en teléfonos Android y en incontables dispositivos embebidos, está escrito casi por completo en C. Windows, el sistema operativo de la inmensa mayoría de las computadoras de escritorio, también está construido sobre un kernel escrito mayoritariamente en C (con algo de C++ en algunas partes). macOS, el sistema de las computadoras Apple, comparte esa raíz: su núcleo XNU combina C con algo de C++ y ensamblador.
+
+Las bases de datos que almacenan prácticamente toda la información de la web moderna están escritas en C: MySQL, PostgreSQL, SQLite, Redis. Los servidores web que responden a las peticiones HTTP del navegador están escritos en C: Nginx y Apache HTTP Server son los ejemplos más conocidos. El sistema de control de versiones Git, columna vertebral del desarrollo de software actual, está escrito en C. Las máquinas virtuales y los intérpretes sobre los que corren otros lenguajes también: la JVM de Java, el intérprete de referencia de Python (CPython), los de Ruby, PHP y Lua, están escritos en C.
+
+Los sistemas embebidos, pequeños procesadores dedicados a una sola tarea (el microcontrolador de un microondas, el firmware de un router, el cerebro de un marcapasos, el chip de un auto moderno), suelen programarse en C porque ofrece el control más fino posible sobre los recursos limitados del hardware. Las bibliotecas de gráficos 3D de bajo nivel, como OpenGL y Vulkan, están escritas en C, o exponen una API en C. Los compiladores que traducen otros lenguajes a código máquina, en muchos casos, están escritos en C: el compilador GCC y muchas herramientas de la familia GNU siguen estándolo.
+
+\subsection{Herencia e influencia}
+
+C no es, sin embargo, sólo una herramienta del presente: es también el padre, o el abuelo, de casi todos los lenguajes de programación que se usan hoy. La influencia más directa es \textbf{C++}: creado por Bjarne Stroustrup en los años 80, parte de C y le añade clases, herencia, polimorfismo y otras características de la programación orientada a objetos C++ es un superset de C, es decir, que todo lo que se puede hacer en C, también se puede hacer en C++ además de otras cosas. Si aprendes C, el salto a C++ es natural.
+
+\begin{curiosity}
+    Si te pidiera hoy un aparato cualquiera que no tenga C en alguna parte de su software, lo más probable es que no encontraras ninguno. La nevera inteligente, el reloj, el módem del internet, el control remoto, el sistema de infoentretenimiento del coche, el cajero automático: todos llevan C grabado en alguna parte. Es, literalmente, el lenguaje en el que está escrito el mundo moderno por debajo de la superficie.
+\end{curiosity}
+
+Java, lanzado en 1995, tomó prestada de C y C++ la sintaxis de las llaves, el punto y coma como separador de instrucciones y un montón de palabras reservadas (\code{if}, \code{else}, \code{while}, \code{for}, \code{return}, etc.). La máquina virtual sobre la que corre el bytecode de Java (\textit{HotSpot}) está, además, escrita en C y C++. C\#, el lenguaje principal de Microsoft, también debe su sintaxis a la familia C. JavaScript, el lenguaje que da interactividad a las páginas web modernas, debe su sintaxis a Java, que a su vez viene de C. Y así, en cascada: Objective-C, Go, Rust, Swift, Kotlin, Dart, PHP, Perl, Ruby, Lua, todos llevan la marca de C en su sintaxis.
+
+\subsubsection*{Por qué aprender C facilita aprender otros lenguajes}
+
+Aprender C, por lo tanto, no es aprender un lenguaje entre muchos: es aprender la base sobre la que están construidos los demás. Después de dominar C, los lenguajes que vengan se vuelven más fáciles de abordar: la sintaxis ya no es una barrera, porque es la misma con pequeñas variaciones; los conceptos fundamentales (variables, funciones, control de flujo, tipos de datos) se han visto primero en su forma más cruda y explícita. Saltar de C a Java, a Python, a C++, a Go o a Rust es más fácil que hacerlo desde un lenguaje de muy alto nivel donde todo está más abstracto.
+
+La transferibilidad se extiende más allá de los lenguajes de programación. Las bases de datos usan SQL, las páginas web usan HTML y CSS, los documentos académicos usan \LaTeX{}, las hojas de cálculo tienen su propio lenguaje de fórmulas. Todos son lenguajes formales con reglas precisas, y la disciplina de entender cómo se lee y se escribe un lenguaje formal —seguir sus reglas sin inventar nada, esperar que la computadora haga exactamente lo que está escrito y no lo que uno quiso escribir— se aprende perfectamente con C. Si aprendes a pensar en C, SQL, HTML, CSS, Markdown, \LaTeX{} y muchos otros formatos se vuelven mucho más fáciles de aprender, porque el hábito mental ya está formado.
+
+\subsection{Ventajas distintivas de C}
+
+Las ventajas que C ofrece frente a lenguajes de más alto nivel son concretas.
+
+\begin{enumerate}
+    \item \textbf{Control fino de la memoria}: en C, el programador decide exactamente cuándo se reserva memoria, cuándo se libera y cómo se accede a ella. No hay un sistema automático (como el \textit{garbage collector} de Java o Python) que decida esas cosas por ti. Esto es una responsabilidad y, al mismo tiempo, una libertad: cuando el programa necesita ser muy rápido o muy eficiente en uso de memoria, C lo permite; cuando el programador se equivoca, las consecuencias pueden ser bugs sutiles o incluso caídas del programa.
+
+    \item \textbf{Rendimiento}: como C se compila directamente a código máquina nativo del procesador, sin pasar por una máquina virtual ni por un intérprete en tiempo de ejecución, los programas en C tienden a ser los más rápidos posibles dentro de su categoría.
+
+    \item \textbf{Portabilidad}: un programa en C bien escrito puede compilarse y correr en prácticamente cualquier arquitectura (x86, ARM, RISC-V, etc.) con mínimos o nulos cambios.
+
+    \item \textbf{Madurez del ecosistema}: hay bibliotecas, herramientas, compiladores y documentación acumulados durante más de 50 años.
+\end{enumerate}
+
+\subsubsection*{Alto nivel, bajo nivel y nivel medio}
+
+Para terminar, conviene aclarar dos términos que aparecen constantemente al hablar de lenguajes de programación: \textbf{alto nivel} y \textbf{bajo nivel}. Un lenguaje de \textbf{bajo nivel} es aquel que está cerca del hardware: expone detalles del procesador, de las direcciones de memoria, de los registros, y requiere que el programador entienda cómo funciona la máquina. El ejemplo extremo es el \textbf{lenguaje ensamblador}, donde cada instrucción corresponde casi directamente a una operación del procesador.
+
+Un lenguaje de \textbf{alto nivel} es aquel que está lejos del hardware: oculta los detalles de la máquina, ofrece abstracciones cómodas (objetos, funciones de orden superior, inferencia de tipos), y se enfoca más en la lógica del programa que en su ejecución física. Ejemplos típicos son Python, Java, Ruby, JavaScript.\\
+
+C ocupa un lugar peculiar: se suele clasificar como de \textbf{nivel medio}. Por un lado, tiene abstracciones de alto nivel: funciones, estructuras, tipos de datos, control de flujo. Por el otro, permite hacer casi todo lo que se puede hacer en ensamblador: manipular direcciones de memoria, hablarle directamente al hardware, controlar cada byte. C es, en buena medida, el lenguaje que te deja elegir en qué nivel de abstracción quieres estar: si necesitas velocidad y control fino, bajas al nivel del puntero y el byte; si prefieres legibilidad, te quedas en el nivel de las funciones y las estructuras. Esa flexibilidad es justo lo que lo hace tan útil, y tan especial entre los lenguajes de uso general.
+
+\section{Compiladores de C} \
+
+\subsection{Compiladores}
+Lenguajes de programación de un nivel no muy bajo, como C, simplifican tu vida como programador en distintas maneras: no debes expresar las instrucciones como código numérico y las instrucciones son más cercanas a cómo pensarías un problema que a cómo lo interpreta la computadora. En vez de preocuparte por los pasos precisos que tu CPU debe hacer para completar un proceso, creas una solución en un nivel más abstracto.\\
+Para sumar dos números, escribes lo siguiente:
+\code{c = a + b;}.\\
+Viendo el código de esta forma te das una buena idea de lo que hace. Sin embargo, ver el código máquina equivalente para realizar la misma operación es un tanto más complicado. Lamentablemente, lo mismo aplica para la computadora, pues el código de alto nivel es basura para ella también. Aquí es donde entran los \textbf{compiladores}.
+
+\begin{definition}
+    \begin{term}{Compilador}
+        Es un programa que traduce los programas de alto nivel en instrucciones detalladas de lenguaje máquina que la computadora requiere.
+    \end{term}
+
+    \begin{term}{Lenguaje máquina}
+        Código binario.
+    \end{term}
+\end{definition}
+
+El programador hace el pensamiento en alto nivel, mientras que el compilador se encarga de los detalles tediosos.
+El uso de compiladores tiene más beneficios. En general, cada computadora tiene su propio diseño: un programa escrito en lenguaje máquina para un procesador Intel no significa nada para uno Ryzen. Sin embargo, puedes emparejar un compilador a un lenguaje máquina específico, por lo tanto, con el compilador o compiladores correctos, puedes convertir el mismo programa de alto nivel a una variedad de programas en distintos lenguajes máquina. Es decir, resolviendo un problema de programación una vez, puedes dejar que los compiladores traduzcan la solución a una variedad de computadoras.\\
+
+\subsection{Clasificación de lenguajes según su modelo de traducción}
+
+Los lenguajes de programación que usan compiladores para traducir sus programas (como C o Pascal) son conocidos como lenguajes \textbf{compilados}.
+Sin embargo, hay una clasificación más:
+Lenguajes como Python son interpretados.\\
+
+Los lenguajes interpretados no requieren una traducción previa a lenguaje máquina, pues se traducen conforme se ejecutan. En vez de un compilador que prepare el programa previamente para ser usado, los lenguajes interpretados usan un \textbf{intérprete}, que lee, traduce, y ejecuta el código \textbf{línea por línea} en tiempo de ejecución.
+Suelen ser más flexibles, pues no requieren un ejecutable previo, sin embargo, como se realiza todo \textit{in situ}, suelen ser mucho más lentos.
+Esto es un factor diferenciador a la hora de elegir un lenguaje de programación, ya que los lenguajes compilados pueden ser hasta 10 veces más rápidos que los interpretados.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\linewidth]{speed-comparison.png}
+    \caption{Comparación de velocidad entre distintos lenguajes de programación, calculando el valor de $\pi$ iterando la fórmula de Leibniz 1,000,000,000 veces.}
+    \label{fig:speed}
+\end{figure}
+
+En la Imagen \ref{fig:speed} se encuentra una comparación de velocidad entre muchos lenguajes para el cálculo de $\pi$ con la fórmula de Leibniz. \cite{speedComparison}
+Podemos de aquí comparar C, un lenguaje compilado, con Python, el lenguaje interpretado más popular.
+El peor caso de C, con el compilador \texttt{gcc}, tardó 251.6 ms, mientras que el mejor caso de Python, usando \texttt{PyPy} como intérprete, tardó 1.04 s, y eso sin tomar en cuenta otros intérpretes como \texttt{NumPy} (2.33 s), \texttt{MyPyC} (3.53 s) o \texttt{CPython}, que tardó 86.18 s.
+
+\begin{curiosity}
+    A base de pruebas con múltiples programas, es posible corroborar de manera empírica que el lenguaje C logra casi $10^9$ operaciones por segundo, mientras que C++ alrededor de $10^8$, y Python cerca de $10^7$, lo que nos indica que C puro es casi 100 veces más rápido que Python.
+\end{curiosity}
+
+\subsection{Compiladores de C}
+Como ya bien mencionamos, existen distintos compiladores para el mismo código fuente. Algunos de estos funcionan para ciertas computadoras, mientras que otros son versátiles y funcionan en cualquiera. Es natural hacerse la pregunta: ¿puedo hacer un compilador de C por mi cuenta? La respuesta es sí, en definitiva no es sencillo, pero es posible. Cualquiera puede hacer un compilador, sin embargo, para ser consistentes con el lenguaje, existen estándares que indican el funcionamiento del mismo y que debes seguir si quieres hacer un compilador. El más importante en la actualidad es el C17/C18, publicado por ISO. Este estándar establece las reglas que debe seguir un compilador funcional de C, y podrías seguirlas todas al pie de la letra para hacer tu propio compilador.\\
+
+Esta libertad de hacer compiladores dio lugar a 2 principales: \texttt{GCC} y \texttt{Clang}.
+A día de hoy es debate el compilador de C que deberías usar, pero todo depende de tus necesidades.
+Por un lado, tenemos a GCC. Es gratuito, de código abierto, y altamente portable. Es el estándar en el mundo del software libre y en Linux. Su portabilidad admite una variedad de arquitecturas de software, y tiene una comunidad activa, por lo que es mantenido constantemente.
+Por otro lado, está Clang. Suele compilar mucho más rápido y también genera diagnósticos precisos, lo que lo hace ideal para principiantes.
+
+La decisión del compilador no es demasiado relevante al empezar a programar, pues no es común encontrar diferencias importantes entre ambos compiladores. GCC puede tener mensajes de error más difíciles de leer en códigos muy grandes, mientras que Clang históricamente ha soportado menos arquitecturas y bibliotecas estándar que GCC.
+
+Existen otros compiladores de C/C++ menos populares, entre los cuales se encuentran Microsoft Visual C++, ideal para Windows y Visual Studio, e Intel C++ Compiler, optimizado para procesadores Intel, que también funcionan como compiladores de C.
+
+\section{Entornos de desarrollo integrados} \
+
+Los entornos de desarrollo integrados (\textbf{IDE}, por sus siglas en inglés: \textit{Integrated Development Environment}) son aplicaciones que agrupan en una sola ventana todas las herramientas necesarias para escribir, compilar, ejecutar y depurar código. La idea es sencilla: en lugar de tener un programa para escribir, otro para invocar al compilador, otro para correr el ejecutable y otro para depurar errores, todo está disponible en un mismo lugar, con un flujo de trabajo integrado y atajos coherentes.
+
+A cambio de esa comodidad, los IDE suelen ser aplicaciones más pesadas que un editor de texto plano, y configuran muchas cosas de forma automática que a veces conviene entender paso a paso. Para un curso introductorio como éste, elegir bien el entorno es importante: lo ideal es que la herramienta facilite el flujo, pero sin opacar lo que se está aprendiendo. A continuación, algunas de las opciones más comunes para el ecosistema C.
+
+\begin{enumerate}
+    \item \textbf{Code::Blocks}: Es un IDE libre, gratuito y de código abierto, pensado específicamente para C, C++ y Fortran. Funciona en Windows, Linux y macOS, y es popular en entornos universitarios precisamente porque cumple con lo que un curso introductorio necesita: editor con resaltado de sintaxis, integración nativa con GCC o Clang, depurador visual paso a paso, gestor de proyectos con múltiples archivos, todo en una interfaz relativamente ligera. Su curva de aprendizaje es corta, lo que lo hace ideal para empezar sin pelearse con la configuración inicial.
+
+    \item \textbf{Dev-C++}: Es otro IDE clásico para C y C++, popular sobre todo en universidades latinoamericanas. Su versión original (de Bloodshed Software) estuvo sin actualizaciones durante años, pero el proyecto fue retomado por la comunidad y hoy existe \textit{Embarcadero Dev-C++}, una versión moderna y activamente mantenida. Dev-C++ está disponible principalmente para Windows, utiliza el compilador GCC a través de MinGW, y es aún más sencillo que Code::Blocks: el alumno puede crear un archivo, escribir código, compilarlo y ejecutarlo con un solo clic, sin configurar prácticamente nada. Su principal limitación es que está pensado para programas pequeños y un solo archivo; para proyectos grandes se queda corto.
+
+    \item \textbf{Visual Studio Code (VSCode)}: Es, hoy por hoy, el editor de código más utilizado del mundo. Creado por Microsoft y publicado por primera vez en 2015, es gratuito, de código abierto bajo licencia MIT, y está disponible para Windows, macOS y Linux. Según la encuesta anual de Stack Overflow\cite{stackoverflow}, VSCode se ha mantenido como el entorno de desarrollo favorito de los desarrolladores profesionales durante los últimos años, con una adopción que ronda el \textbf{70\,\%} de los encuestados,\cite{stackoverflow} muy por encima de alternativas como Visual Studio, IntelliJ o los editores clásicos. La razón de su éxito no es que sea un IDE completo: técnicamente sigue siendo un editor de texto, pero su ecosistema de extensiones y las herramientas integradas lo acercan tanto a un IDE que la línea entre las dos categorías se vuelve difusa.
+
+    \quad Para trabajar en C con VSCode se instalan, en orden: el propio editor, una extensión específica de C/C++ (la oficial de Microsoft, llamada simplemente \textit{C/C++} en el mercado de extensiones, ofrece resaltado avanzado, autocompletado con \textit{IntelliSense} y soporte para depuración paso a paso) y un compilador disponible en el sistema (GCC, Clang o MSVC). Una vez configurado, el flujo es muy similar al de un IDE tradicional: se escribe el código en una ventana, se compila y se ejecuta desde la terminal integrada o con un atajo, y se depura con puntos de interrupción y seguimiento de variables. La diferencia es que cada pieza se instala y se configura por separado, y eso da al usuario un control más fino sobre qué herramientas tiene y cuáles no.
+    
+    \quad La popularidad de VSCode responde a varias razones: es ligero comparado con IDEs tradicionales como Visual Studio, Eclipse o CLion; tiene un catálogo de extensiones enorme que cubre prácticamente cualquier lenguaje y herramienta imaginable; integra terminal, control de versiones (\textit{git}) y navegador de archivos en una sola ventana; y se actualiza con frecuencia. Para los programadores de C en particular, VSCode se ha convertido en una opción muy popular porque combina la potencia de un IDE moderno con la simplicidad de un editor: no hay que aprender una interfaz compleja, pero se tiene autocompletado, depurador y resaltado desde el primer momento. Si hubiera que recomendar un solo editor versátil para un curso como éste, VSCode sería probablemente la opción más equilibrada entre los IDEs tradicionales como Code::Blocks y los editores puros como Neovim o Emacs.
+
+    \item \textbf{Compiladores en línea}: Para practicar sin instalar nada en la computadora existen alternativas en línea que permiten escribir, compilar y ejecutar código C directamente desde el navegador. Las más conocidas son:
+        \begin{itemize}
+            \item \textbf{OnlineGDB} (\textit{onlinegdb.com}): permite escribir código, compilarlo y ejecutarlo paso a paso con un depurador visual integrado en la misma página. Es ideal para hacer pruebas rápidas o compartir ejemplos con un enlace.
+            \item \textbf{cpp.sh} (\textit{cpp.sh}): una alternativa minimalista, sin más adornos. El código se escribe a la izquierda, el resultado aparece a la derecha. Útil para ejercicios muy pequeños donde no se necesita más que compilar y correr.
+        \end{itemize}
+        La ventaja de estos entornos es que no requieren instalación: cualquier computadora con un navegador y conexión a internet sirve. La desventaja es que no sirven para proyectos serios (no hay manejo cómodo de múltiples archivos, ni bibliotecas externas, ni persistencia garantizada entre sesiones), y depender de internet para escribir código es poco práctico a largo plazo. Son útiles para experimentar puntualmente, no para desarrollar.
+
+    \item \textbf{Editores de texto y terminal}:
+        En el extremo opuesto a los IDE están los editores de texto puros, que se usan típicamente desde la terminal: programas que sólo sirven para escribir texto (con resaltado de sintaxis, autocompletado y otras comodidades), pero dejan al usuario la responsabilidad de invocar al compilador y al depurador desde una terminal adyacente. Dos de los más famosos en el mundo Unix y Linux son:
+        \begin{itemize}
+            \item \textbf{Neovim} (\texttt{nvim}): un \textit{fork} moderno de Vim, el editor clásico de Unix. Es completamente configurable mediante un archivo de texto plano, ligero, y se controla íntegramente con el teclado (sin necesidad de ratón). Su curva de aprendizaje inicial es empinada, pero una vez dominado, escribir código en Neovim es muy rápido.
+        
+            \item \textbf{Emacs}: otro editor clásico de Unix, famoso por ser prácticamente un sistema operativo dentro de un editor de texto. Es altamente extensible (los usuarios programan su propia configuración en un dialecto de Lisp llamado \textit{Emacs Lisp}) y permite hacer casi cualquier cosa sin salir del editor: navegar archivos, ejecutar comandos de terminal, tomar notas, navegar por la web.
+        \end{itemize}
+        El flujo de trabajo con estos editores es más manual: se escribe código en una ventana, se abre una terminal adyacente, y se corren comandos para compilar y depurar. Es un setup más laborioso al principio, pero también más transparente: cada paso del proceso de compilación se ve explícitamente, lo cual es muy útil cuando se está aprendiendo cómo funciona un compilador por dentro.
+
+\end{enumerate}
+
+\begin{important}
+    Es importante establecer un entorno de desarrollo funcional desde las etapas tempranas del proceso de aprendizaje de C. Acostumbrarse al flujo de trabajo de un IDE, o a la personalización visual del entorno puede cambiar completamente la experiencia y primeras impresiones del usuario para bien, o para mal. A largo plazo, es necesario establecer un entorno con el que el usuario se sienta completamente cómodo, estamos hablando que puede pasar cientos de horas escribiendo, leyendo, y en general, interactuando con ćodigo en esa misma ventana abierta.
+\end{important}
+
+\section{Proceso de compilación} \
+
+Escribir un programa en C es sólo el primer paso: para que la computadora lo ejecute, ese código fuente tiene que pasar por un proceso de traducción que lo convierte en instrucciones que el procesador realmente entiende. Ese proceso, llamado \textbf{compilación}, no es atómico: se divide en cuatro etapas bien diferenciadas, cada una con su propio comando y su propio tipo de archivo de salida. Entender las cuatro etapas es útil porque permite diagnosticar errores con precisión (un error de preprocesador es muy distinto a un error de enlazado) y porque cada etapa admite sus propias optimizaciones y verificaciones.
+
+\subsection{Etapa 1: Preprocesamiento}
+
+La primera etapa toma el archivo fuente (\texttt{.c}) tal como lo escribió el programador y lo transforma en un archivo fuente ``expandido'', donde se han sustituido todas las directivas del preprocesador: los \code{\#include} se reemplazan por el contenido completo de los archivos de cabecera, las macros definidas con \code{\#define} se expanden, las directivas condicionales (\code{\#if}, \code{\#ifdef}, \code{\#ifndef}) se evalúan, y se eliminan los comentarios. El archivo resultante es C puro, pero mucho más largo y verboso que el original.
+
+Para ver esta etapa aislada en GCC se usa el flag \texttt{-E}, que imprime el resultado en la terminal:
+
+\begin{verbatim}
+$ gcc -E programa.c
+\end{verbatim}
+
+Si quisiéramos guardarlo en un archivo para inspeccionarlo con calma, basta con redirigir la salida estándar:
+
+\begin{verbatim}
+$ gcc -E programa.c > programa_procesado.i
+\end{verbatim}
+
+El archivo \texttt{programa\_procesado.i} contendrá el código C completamente expandido, listo para pasar a la siguiente etapa.
+
+\begin{note}
+    Cuando se están especificando comandos de terminal, se suele indicar el \textit{prompt} con el símbolo \texttt{\$}. El prompt es el conjunto de caracteres 
+\end{note}
+
+\subsection{Etapa 2: Compilación}
+
+La segunda etapa toma el archivo preprocesado y lo traduce a \textbf{lenguaje ensamblador} (assembly), una representación textual de las instrucciones que ejecutará el procesador. Cada línea de assembly corresponde casi directamente a una operación de la CPU, pero todavía es legible para un humano. Esta es la etapa donde el compilador aplica las optimizaciones que permiten que el programa corra más rápido.
+
+Para obtener solo el assembly se usa el flag \texttt{-S}:
+
+\begin{verbatim}
+$ gcc -S programa.c
+\end{verbatim}
+
+El archivo generado se llama \texttt{programa.s} por convención. Para verlo, basta con abrirlo en cualquier editor de texto, donde aparecen líneas como \texttt{movl \$5, -4(\%rbp)} que parecen crípticas a primera vista, pero que representan operaciones muy concretas del procesador.
+
+\subsection{Etapa 3: Ensamblado}
+
+La tercera etapa toma el archivo de assembly y lo traduce a \textbf{código máquina}, un archivo binario que el procesador puede ejecutar directamente pero que un humano no puede leer. Este archivo se llama \textbf{objeto} y por convención tiene extensión \texttt{.o} (o \texttt{.obj} en Windows). Aún no es un programa ejecutable: le faltan las piezas externas (biblioteca estándar, funciones de otros archivos) que se resuelven en la siguiente etapa.
+
+Para obtener sólo el archivo objeto se usa el flag \texttt{-c}:
+
+\begin{verbatim}
+$ gcc -c programa.c
+\end{verbatim}
+
+Esto produce \texttt{programa.o}, listo para enlazarse con otros objetos o con bibliotecas.
+
+\subsection{Etapa 4: Enlazado}
+
+La cuarta y última etapa toma uno o varios archivos objeto y los \textbf{enlaza} con las bibliotecas necesarias (la biblioteca estándar de C, \texttt{libc}, en particular) para producir el \textbf{ejecutable final}, el archivo que fpuede correr la computadora. El enlazador (en GCC, \texttt{ld}) resuelve todas las referencias externas: cada vez que el programa usa una función como \texttt{printf}, el enlazador busca el código de \texttt{printf} en alguna biblioteca y lo incluye dentro del ejecutable.
+
+Si sólo escribimos \texttt{gcc programa.c}, GCC hace las cuatro etapas automáticamente y produce un ejecutable llamado \texttt{a.out} por defecto. Para elegir el nombre del ejecutable se usa el flag \texttt{-o}:
+
+\begin{verbatim}
+$ gcc programa.c -o programa
+$ ./programa
+\end{verbatim}
+
+La primera línea compila y enlaza \texttt{programa.c}, generando un ejecutable llamado \texttt{programa}. La segunda línea corre ese ejecutable. En Windows el ejecutable tendría extensión \texttt{.exe} y se correría simplemente con \texttt{programa} o \texttt{programa.exe}.
+
+\subsection{Comandos prácticos}
+
+Los comandos más comunes al trabajar con C en la terminal son:
+
+\begin{itemize}
+    \item  Compilar y enlazar (forma más básica): \texttt{gcc programa.c}
+    
+    \item Compilar y enlazar con un nombre específico para el ejecutable: \texttt{gcc programa.c -o programa}
+
+    \item Compilar y enlazar mostrando todas las advertencias: \texttt{gcc -Wall programa.c -o programa}
+
+    \item Compilar incluyendo información de depuración: \texttt{gcc -g programa.c -o programa}
+
+    \item Compilar siguiendo el estándar C17: \texttt{gcc -std=c17 programa.c -o programa}
+
+    \item Compilar con optimizaciones: \texttt{gcc -O2 programa.c -o programa}
+\end{itemize}
+
+El último, en Linux y macOS, se ejecuta con \texttt{./programa}; en Windows, simplemente con \texttt{programa}. La forma más básica (sin \texttt{-o}) produce por defecto un ejecutable llamado \texttt{a.out}, nombre críptico que conviene evitar siempre usando \texttt{-o}.
+
+\begin{note}
+    Las \textit{flags} de compilación, también llamadas \textit{banderas} u opciones de compilacíon son parámetros o argumentos que se le pasan al compilador al momento de ejecutarlo para alterar el comportamiento estándar del compilador. Se pueden aplicar varias \textit{flags} al mismo tiempo.
+\end{note}
+
+\subsection{Flags comunes}
+
+Además de los flags ya mencionados, hay otros que vale la pena conocer desde el principio:
+
+\begin{itemize}
+    \item \texttt{-Wall}: muestra prácticamente todas las advertencias útiles (no literalmente "todas", sino un conjunto razonable de las más comunes).
+    \item \texttt{-Wextra}: añade advertencias adicionales que \texttt{-Wall} no incluye.
+    \item \texttt{-Werror}: convierte todas las advertencias en errores, obligando a corregirlas antes de compilar.
+    \item \texttt{-O0}, \texttt{-O1}, \texttt{-O2}, \texttt{-O3}: niveles de optimización. \texttt{-O0} es el default (sin optimizar); \texttt{-O2} es un buen balance entre velocidad de compilación y rendimiento; \texttt{-O3} aplica todas las optimizaciones disponibles.
+    \item \texttt{-g}: añade información de símbolos al ejecutable, necesaria para depurar con \texttt{gdb} o con el depurador de un IDE.
+    \item \texttt{-std=c89}, \texttt{-std=c99}, \texttt{-std=c11}, \texttt{-std=c17}: selecciona la versión del estándar C con la que se compila. \texttt{-std=c17} (también escrito \texttt{-std=c18}) es el estándar ISO más reciente al momento de escribir esto.
+    \item \texttt{-I<directorio>}: añade \texttt{<directorio>} a la lista de rutas donde el preprocesador busca archivos de cabecera.
+    \item \texttt{-L<directorio>}: añade \texttt{<directorio>} a la lista de rutas donde el enlazador busca bibliotecas.
+    \item \texttt{-l<nombre>}: enlaza con la biblioteca \texttt{lib<nombre>.so} (o \texttt{lib<nombre>.a}). Por ejemplo, \texttt{-lm} enlaza con la biblioteca matemática.
+\end{itemize}
+
+\begin{note}
+    Es positivo a largo plazo que el estudiante conozca que existen todas estas opciones, sin embargo, muchas veces será suficiente con hacer: \texttt{gcc -o out.exe fuente.c}
+
+    Y la instrucción recomendada para trabajar en el curso será: \texttt{gcc -Wall -std=c99 -o out.exe fuente.c}
+
+    Y recordar que para ejecutar: \texttt{./out.exe}
+\end{note}
+
+\begin{curiosity}
+    Los compiladores modernos como GCC y Clang tienen optimizaciones impresionantes. Con \texttt{-O3}, un programa en C bien escrito puede correr entre cinco y diez veces más rápido que la versión sin optimizar (\texttt{-O0}). Hay optimizaciones tan agresivas que el compilador reorganiza el código de maneras que parecen contradecir lo que escribió el programador, pero el resultado es matemáticamente equivalente y significativamente más rápido. La optimización agresiva es una de las razones por las que C sigue siendo el lenguaje de referencia cuando se necesita exprimir al máximo el hardware.
+\end{curiosity}
+
+
+\stepcounter{section}
+\renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
+\addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
+\bibliographystyle{IEEEtran}
+\bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+
+\end{document}

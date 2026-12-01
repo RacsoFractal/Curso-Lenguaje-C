@@ -1,0 +1,538 @@
+\documentclass{article}
+
+\input{config/preamble}
+\newcommand{\doctitle}{\topicnumber. Apuntadores}
+\input{config/header}
+
+\begin{document}
+\newcommand{\topicnumber}{1}
+\pagenumbering{Roman}
+
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \doctitle } \\[5mm]
+\end{center}
+\vfill
+
+\tableofcontents
+\thispagestyle{fancy}
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Apuntadores a variables}
+
+Un apuntador es, en el nivel más básico, una variable que contiene la \textbf{dirección de memoria} de otra variable. De manera natural, cada variable que se declara en un programa vive en alguna posición de la memoria de la computadora; esa posición tiene una dirección, igual que las casas en una calle tienen un número. Un apuntador es como una tarjeta donde se ha anotado esa dirección: el apuntador no es la casa, pero ``sabe'' dónde está.\\
+
+\splitpar{
+Un apuntador se parece al número de asiento en una entrada de cine: el asiento en sí está fijo, pero el número escrito en tu boleto te permite encontrarlo. Mientras tengas ese número, puedes ir a sentarte a ese asiento, o poner a una persona distinta en el mismo lugar sin necesidad de cambiar el ticket. Lo mismo pasa con un apuntador: contiene una dirección, no un valor; mientras la dirección sea válida, se puede ``ir'' a esa dirección y manipular lo que hay en ella.
+}{
+Técnicamente, un apuntador en C es una variable cuyo contenido es una \textbf{dirección de memoria} (un número entero, usualmente de 32 o 64 bits según la arquitectura). Cada variable declarada (\texttt{int}, \texttt{float}, \texttt{char}, etc.) vive en alguna dirección; esa dirección se puede obtener con el operador \texttt{\&} y se puede guardar en un apuntador del tipo apropiado. Luego, usando el operador \texttt{*}, se puede leer o escribir el valor almacenado en esa dirección.
+
+El tipo de dato del apuntador (\texttt{int *}, \texttt{float *}, \texttt{char *}, etc.) indica a qué clase de dato apunta. Esto es importante: un \texttt{int *} y un \texttt{float *} almacenan direcciones de la misma forma interna, pero el compilador los trata distinto para saber cuántos bytes leer o escribir cuando se opera sobre ellos, pues cada dato tiene un tamaño distinto en memoria.
+}
+
+\subsection*{El operador de dirección (\texttt{\&})}
+
+Para obtener la dirección de una variable se usa el operador \texttt{\&} (ampersand). Cuando se coloca antes de un nombre de variable, devuelve su dirección de memoria. El Código \ref{lst:ej-apuntador-ampersand} muestra la sintaxis.
+
+\begin{lstlisting}[
+    caption={Obtención de la dirección de una variable con el operador \texttt{\&}.},
+    label={lst:ej-apuntador-ampersand},
+]
+int x = 5;
+printf("Valor de x: %d\n", x);
+printf("Dirección de x: %p\n", &x);
+\end{lstlisting}
+
+En el Código \ref{lst:ej-apuntador-ampersand}, \code{\&x} es la dirección de memoria donde está guardada \texttt{x}. El especificador de formato \code{\%p} (\textit{pointer}) imprime una dirección de memoria en el formato hexadecimal que use el sistema. Cada ejecución del programa produce una dirección distinta, pues el sistema operativo decide dónde guardar la variable cada vez que se declara, pero la relación entre \texttt{x} y \texttt{\&x} se mantiene: el primero contiene un valor (\texttt{5}); el segundo, la dirección de donde está ese valor.\\
+
+Es natural pensar que los apuntadores son muy rebuscados, pues \textit{¿no podemos solo poner la dirección de memoria de la variable con} \texttt{\&}\textit{?} La realidad es más complicada que eso, en específico cuando estamos trabajando con entornos que tengan variables locales. En el Tema 6 (Funciones) aprendimos que podemos usar el paso por referencia para modificar una variable desde otra función. La explicación detrás de esto son los apuntadores: lo que estábamos pasando a la función no era solo la variable ``original'', sino que se trataba de la dirección de memoria de esa variable. Pasar la dirección quiere decir que en esa función se usará la dirección de memoria original de la variable argumento, lo que significa que al usarla en la función se modificará el valor de la variable original.
+
+Además de lo ya mencionado, tiene un uso más importante: la \textit{memoria dinámica} que se verá más adelante, en el Tema 9.
+
+\subsection*{Declaración de apuntadores}
+
+Para declarar un apuntador se usa la misma sintaxis que para una variable, con un asterisco (\texttt{*}) entre el tipo de dato y el nombre. El Código \ref{lst:ej-apuntador-declaracion} muestra cómo se declaran apuntadores de tipos básicos.
+
+\begin{lstlisting}[
+    caption={Declaración de apuntadores de tipos básicos.},
+    label={lst:ej-apuntador-declaracion},
+]
+int *p_entero; !1!@ // apunta a un entero
+float *p_flotante; !2!@ // apunta a un float
+char *p_caracter; !3!@ // apunta a un carácter
+\end{lstlisting}
+
+En el Código \ref{lst:ej-apuntador-declaracion}, se declaran tres apuntadores: \lstmark{1} es de tipo \texttt{int *}, lo que significa ``apuntador a entero''; \lstmark{2} es de tipo \texttt{float *}, y \lstmark{3} es de tipo \texttt{char *}. Un \texttt{int *} y un \texttt{float *} almacenan direcciones de la misma forma, pero el compilador los trata distinto cuando se opera sobre ellos.
+
+\begin{important}
+    El asterisco en la declaración no es el mismo que el asterisco de la indirección (\textit{dereference}). En la declaración, el asterisco solo indica que la variable es un apuntador; en la indirección, indica que se quiere acceder al valor apuntado. La sintaxis es la misma (\texttt{*}), pero el significado es distinto.
+\end{important}
+
+\subsection*{Inicialización de apuntadores}
+
+Un apuntador, como cualquier variable, tiene un valor inicial indefinido si no se le asigna nada. Pero a diferencia de las variables ordinarias (donde un valor indefinido es basura, pero al menos del tipo correcto), un apuntador sin inicializar contiene una dirección de memoria aleatoria. Usarlo sin asignarle antes un valor válido es un error grave. Por eso, un apuntador debe inicializarse en el momento de la declaración, o al menos antes de su primer uso, con la dirección de una variable válida. El Código \ref{lst:ej-apuntador-inicializacion} muestra las dos formas principales de hacerlo.
+
+\begin{lstlisting}[
+    caption={Inicialización de un apuntador con la dirección de una variable, en el momento de la declaración y por separado.},
+    label={lst:ej-apuntador-inicializacion},
+]
+int x = 42;
+int *p1 = &x; !1!@ // Inicialización en la declaración
+int *p2; !2!@
+p2 = &x; !3!@ // Inicialización por separado
+\end{lstlisting}
+
+En el Código \ref{lst:ej-apuntador-inicializacion}, \lstmark{1} declara \texttt{p1} como apuntador a \texttt{int} y lo inicializa con la dirección de \texttt{x} en una sola línea; \texttt{p1} ``apunta a'' \texttt{x} desde su creación. \lstmark{2} declara \texttt{p2} como apuntador a \texttt{int} sin asignarle nada: en este punto, \texttt{p2} contiene una dirección basura. \lstmark{3} le asigna finalmente la dirección de \texttt{x}, y a partir de ahí \texttt{p2} también ``apunta a'' \texttt{x}. La forma \code{int *p1 = \&x;} es preferible a la asignación por separado, porque deja claro desde el principio que \texttt{p1} está apuntando a algo válido.
+
+\subsection{El apuntador \texttt{NULL}}
+
+Hay un valor especial que puede tomar un apuntador para indicar que no apunta a ninguna variable: \texttt{NULL}. Es un valor centinela, definido en la cabecera \code{<stddef.h>} (pero importado por muchas otras, como \code{<stdio.h>}, \code{<stdlib.h>}, \code{<string.h>}, \code{<time.h>} \dots), que se puede asignar a cualquier apuntador.
+
+\begin{lstlisting}[
+    caption={Uso de \texttt{NULL} para indicar que un apuntador no apunta a nada.},
+    label={lst:ej-apuntador-null},
+]
+int *p = NULL;
+if (p == NULL)
+    printf("El apuntador no apunta a nada.\n");
+\end{lstlisting}
+
+En el Código \ref{lst:ej-apuntador-null}, el apuntador \texttt{p} se inicializa con \texttt{NULL} (no apunta a ninguna variable todavía). La condición \code{p == NULL} permite comprobar, en cualquier punto del programa, si el apuntador tiene un valor válido. Este patrón es muy común en programas que asignan memoria dinámicamente o que reciben apuntadores como argumentos, y se considera una buena práctica de programación.
+
+\section{Operador indirección}
+
+La sección anterior dejó clara la capacidad de los apuntadores para guardar direcciones: una variable como \code{int *p = \&x;} tiene la dirección de \texttt{x} en su interior. Pero almacenar una dirección no representa todo el potencial de los apuntadores, pues un apuntador también puede \textit{leer} y \textit{modificar} el dato que vive en esa dirección. Para hacer esto, utiliza el \textit{operador indirección}.
+
+El operador de indirección \texttt{*} aplicado a un apuntador \textbf{devuelve el valor almacenado por la variable apuntada}. Si \texttt{p} tiene la dirección de \texttt{x}, entonces \texttt{*p} se refiere a \texttt{x} misma. Esto significa que toda lectura de \texttt{*p} equivale a leer \texttt{x}, y toda escritura en \texttt{*p} equivale a escribir en \texttt{x}.
+
+\splitpar{
+Supongamos que cierta variable \texttt{x} es una casa, y existe un apuntador \texttt{p} que tiene la dirección de memoria de \texttt{x}. El apuntador en sí funciona como la ubicación geográfica: te dice cómo llegar hacia esa casa. Sin embargo, la ubicación de la casa solo te dice cómo llegar, no te indica cómo es la casa, lo que hay en ella, ni cómo luce. Es el operador indirección el encargado de dar la información de lo que se encuentra en ubicación dada. Si tenías la ubicación de la casa, el operador \texttt{*} te dice qué casa es, y no solo dónde se encuentra.
+}{
+Técnicamente, el operador \texttt{*} aplicado a un apuntador lee el valor de la dirección almacenada en el apuntador, devolviendo la variable que vive en esa dirección. La cantidad de memoria que lee depende del tipo del apuntador: un \texttt{int *} lee 4 bytes (típicamente), un \texttt{char *} lee 1 byte, un \texttt{double *} lee 8 bytes. Por eso el tipo del apuntador es tan importante: le dice al operador \texttt{*} cuántos bytes debe leer.
+}
+
+\vspace{-\baselineskip}
+\subsection{Lectura y escritura a través de un apuntador}
+
+El operador \texttt{*} se puede usar tanto para leer el valor apuntado como para escribir en él. El Código \ref{lst:ej-indireccion-basico} muestra ambos usos sobre la misma variable.
+
+\begin{lstlisting}[
+    caption={Lectura y escritura del valor apuntado con el operador \texttt{*}.},
+    label={lst:ej-indireccion-basico},
+]
+int x = 5;
+int *p = &x;
+printf("x   = %d\n", x);
+printf("*p  = %d\n", *p);
+*p = 10; !1!@
+printf("x   = %d\n", x);
+printf("*p  = %d\n", *p);
+(*p)++; !2!@ // Incrementamos en 1 (10 + 1)
+printf("x   = %d\n", x);
+\end{lstlisting}
+
+\noindent El Código \ref{lst:ej-indireccion-basico} imprime:
+
+\begin{verbatim}
+x   = 5
+*p  = 5
+x   = 10
+*p  = 10
+x   = 11
+\end{verbatim}
+
+\noindent La primera lectura muestra que \texttt{x} y \texttt{*p} valen lo mismo: \texttt{5}, porque \texttt{p} apunta a \texttt{x} y \texttt{*p} lee su valor. \lstmark{1} no cambia el apuntador; cambia \textbf{el valor de la variable apuntada}, es decir, \texttt{x}. Por eso la siguiente lectura de \texttt{x} muestra \texttt{10}, no \texttt{5}. \lstmark{2} incrementa el valor apuntado: los paréntesis son necesarios porque el operador \texttt{++} tiene mayor precedencia que el \texttt{*}, y sin paréntesis se incrementaría el apuntador (que es lo que se cubre en la sección de aritmética de apuntadores), no el valor.
+
+\subsection{Modificar variables del llamador}
+
+La razón más importante para tener apuntadores es que permiten que una función modifique variables del llamador. Como se vio en la sección de parámetros por referencia del Tema 6, una función que recibe un apuntador puede modificar el valor de la variable apuntada usando \texttt{*}. El Código \ref{lst:ej-indireccion-funcion} muestra una función que incrementa en uno el valor recibido.
+
+\begin{lstlisting}[
+    caption={Función que modifica el valor de su argumento mediante un apuntador.},
+    label={lst:ej-indireccion-funcion},
+]
+#include <stdio.h>
+void incrementar(int *p) {
+    *p = *p + 1;
+}
+int main() {
+    int x = 5;
+    printf("Antes: x = %d\n", x);
+    incrementar(&x);
+    printf("Después: x = %d\n", x);
+
+    return 0;
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-indireccion-funcion} imprime:
+
+\begin{verbatim}
+Antes: x = 5
+Después: x = 6
+\end{verbatim}
+
+\noindent En la llamada \texttt{incrementar(\&x)}, el operador \texttt{\&} obtiene la dirección de \texttt{x}, que se copia en el parámetro \texttt{p} (un \texttt{int *}). Dentro de la función, la expresión \texttt{*p = *p + 1} se lee como ``toma el valor apuntado por \texttt{p} (\texttt{5}), súmale uno (\texttt{6}), y guarda el resultado donde \texttt{p} apunta''. Como \texttt{p} apunta a \texttt{x}, el efecto neto es que \texttt{x} pasa de \texttt{5} a \texttt{6}.
+
+El ejemplo del Tema 6 (la función \texttt{intercambiar}) muestra el mismo patrón pero aplicado a dos variables a la vez. En general, cualquier función que necesite devolver más de un valor, o modificar varios argumentos a la vez, usa este mecanismo: cada valor que la función modifica se pasa como apuntador, y dentro de la función se accede a él mediante \texttt{*}.
+
+\subsection*{Precauciones al usar indirección}
+
+El operador \texttt{*} es el más peligroso de los operadores que se han visto hasta ahora, porque lee y escribe en la dirección que tenga el apuntador. Si esa dirección no es válida, el resultado es \textbf{comportamiento indefinido}: el programa puede imprimir basura, escribir en otras variables, abortar inmediatamente, o aparentemente ``funcionar'' y fallar después de muchas ejecuciones.
+
+Es responsabilidad del programador asegurarse de que el apuntador tenga una dirección válida, o bien \texttt{NULL}. Los siguientes errores son los más comunes para el operador indirección, y deberán ser evitados para evitar errores:
+
+\begin{itemize}
+    \item \textbf{Aplicar \texttt{*} a un apuntador sin inicializar:} la dirección que contiene es basura, por lo que es posible que modifiques algún elemento que se está usando en la memoria (dentro o \textbf{fuera} del programa).
+    
+    \item \textbf{Aplicar \texttt{*} a un apuntador con \texttt{NULL}:} el programa terminará con un error \texttt{Adress boundary error}, pues \texttt{NULL} no es una dirección de memoria real, sino un centinela para saber si tiene un valor.
+\end{itemize}
+
+Por estas razones, es una buena práctica de programación revisar que el apuntador usado tenga una dirección de memoria correcta antes de usarla, comparando con \texttt{NULL}:
+
+\begin{lstlisting}[
+    caption={Verificación de \texttt{NULL} antes de aplicar indirección.},
+    label={lst:ej-indireccion-null-check},
+]
+void incrementar(int *p) {
+    if (p == NULL) return;
+    *p = *p + 1;
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-indireccion-null-check} añade una comprobación al inicio de la función: si \texttt{p} es \texttt{NULL}, no se usa el operador indirección porque no es memoria definida.
+
+\section{Arreglos como apuntadores}
+
+Los apuntadores tienen una conexión especialmente íntima con los arreglos. Formalmente, un arreglo y un apuntador son tipos de datos completamente distintos, sin embargo, en la mayoría de los contextos podemos afirmar que un arreglo es, de hecho, un apuntador. Esto se debe a que un arreglo internamente guarda la dirección de memoria de su primer elemento, y, si recordamos del Tema 5, los distintos elementos del arreglo están en direcciones de memoria contiguas. Esto quiere decir que, si \texttt{p} es un apuntador a la dirección del primer elemento del arreglo \texttt{arr} (\texttt{\&arr[0]}), \texttt{*(p + i)} tiene el mismo valor que \texttt{arr[i]}, solo son formas distintas de escribir lo mismo.\\
+
+El \textit{decaimiento} (\textit{array decay}) es una conversión de tipo implícita estrictamente dictada por las reglas del estándar del lenguaje C (sección 6.3.2.1\cite{isoC18}). La regla formal se puede reducir a que: el compilador, en la fase de análisis del código, intercepta el nombre del arreglo cuando se utiliza en casi cualquier expresión y cambia su tipo matemático sobre la marcha, transformándolo de un contenedor completo a un simple apuntador hacia su primer elemento, para que las operaciones puedan ejecutarse.
+
+El nombre de un arreglo ``decae'' a un apuntador a su primer elemento. Esto significa que, a ojos del compilador, \texttt{arr} y \texttt{\&arr[0]} son lo mismo: una dirección que apunta al inicio del bloque de datos. Como resultado, cualquier operación con apuntadores es perfectamente válida usando el nombre del arreglo. El Código \ref{lst:ej-arreglo-equivalencia} muestra esta equivalencia en acción, las cuatro combinaciones posibles entre arreglos y apuntadores: \texttt{arr[0]} y \texttt{*arr} producen el mismo resultado, \texttt{10}; \texttt{p[0]} y \texttt{*p} también producen \texttt{10}. \lstmark1 muestra cómo moverse al siguiente elemento: sumar \texttt{1} al apuntador desplaza la dirección una posición hacia adelante, y aplicar \texttt{*} lee el valor que vive ahí. Equivale a \texttt{p[1]} y a \texttt{arr[1]}.
+
+\begin{lstlisting}[
+    caption={Equivalencia entre la sintaxis de corchetes y la de asterisco, tanto sobre el nombre del arreglo como sobre un apuntador.},
+    label={lst:ej-arreglo-equivalencia},
+]
+int arr[5] = {10, 20, 30, 40, 50};
+int *p = arr;
+printf("%d\n", arr[0]);    // 10
+printf("%d\n", *arr);      // 10
+printf("%d\n", p[0]);      // 10
+printf("%d\n", *p);        // 10
+printf("%d\n", *(p + 1)); !1!@ // 20
+\end{lstlisting}
+
+Este decaimiento ocurre de forma automática cada vez que utilizamos el nombre del arreglo en una expresión, como al pasarlo como argumento a una función o al realizar aritmética de apuntadores.
+
+¿Bajo qué contextos se entiende entonces al arreglo y el apuntador como tipos de dato distintos? (¿cuáles son las excepciones a este decaimiento?) Aunque estas definiciones son un poco más formales y requieren una comprensión profunda de los apuntadores para comprenderla, se listan para dejar el registro formal como consulta al estudiante:
+
+\begin{enumerate}
+    \item \textbf{Cuando se utiliza el operador \texttt{sizeof}}: Si un arreglo fuera realmente un apuntador, aplicarle \texttt{sizeof} siempre devolvería el tamaño de una dirección de memoria (típicamente 4 u 8 bytes, dependiendo si tu sistema es de 32 o 64 bits). Pero no es así: \texttt{sizeof} reconoce al arreglo como lo que es y devuelve el tamaño total en bytes que ocupa en memoria. En el Código \ref{lst:diferencias-ptr-arr} se ilustra esto.
+    
+\begin{lstlisting}[
+    caption={Aplicando el operador \texttt{sizeof} a un arreglo de enteros, y un apuntador a dicho arreglo.},
+    label={lst:diferencias-ptr-arr},
+]
+int arreglo[5];
+int *apuntador = arreglo;
+// Suponiendo enteros de 4 bytes y sistema de 64 bits (punteros de 8 bytes):
+printf("%lu\n", sizeof(arreglo));   // Imprime 20 (5 elementos * 4 bytes)
+printf("%lu\n", sizeof(apuntador)); // Imprime 8 (tamaño del puntero)
+\end{lstlisting}
+
+    \item \textbf{Cuando se usa el operador \&}: Si aplicas \& a un apuntador, obtienes un ``apuntador a apuntador''. Pero si aplicas \& a un arreglo, obtienes un apuntador a todo el arreglo, como se evidencía en el Código \ref{lst:direccion-de-ptr-array}. Aunque matemáticamente \texttt{arreglo} y \texttt{\&arreglo} apunten a la misma dirección física en la memoria, para el compilador son tipos estructuralmente distintos. Si le sumas \texttt{1} a \texttt{arreglo}, avanzas 4 bytes (al siguiente \texttt{int}). Si le sumas \texttt{1} a \texttt{\&arreglo}, avanzas 20 bytes (saltas todo el bloque de 5 enteros).
+
+\begin{lstlisting}[
+    caption={Aplicando \texttt{\&} a un arreglo, y un apuntador a dicho arreglo.},
+    label={lst:direccion-de-ptr-array},
+]
+int arreglo[5];
+int *apuntador = arreglo;
+// 'apuntador' es tipo (int *)
+// '&apuntador' es tipo (int **) -> la dirección donde vive la variable 'apuntador'
+
+// 'arreglo' decae a (int *) apuntando al primer elemento
+// '&arreglo' es tipo (int (*)[5]) -> un puntero a un arreglo de 5 enteros.
+\end{lstlisting}
+
+    \item \textbf{Al inicializar un arreglo de caracteres con un literal de cadena:} Cuando declaras un arreglo y lo inicializas directamente con un texto entre comillas, esa cadena no se evalúa como un apuntador, sino como una plantilla inicializadora de tamaño exacto, como se ve en el Código \ref{lst:inicializar-string-ptr-array}.
+
+\begin{lstlisting}[
+    caption={Aplicando \texttt{\&} a un arreglo, y un apuntador a dicho arreglo.},
+    label={lst:inicializar-string-ptr-array},
+]
+// Aquí, "Hola" NO es un apuntador, son datos puros que llenan el arreglo.
+// El arreglo tiene un tamaño real de 5 bytes ('H','o','l','a','\0').
+char cadena[] = "Hola"; 
+
+// Aquí, "Hola" SÍ es un apuntador a una región de memoria de solo lectura,
+// y 'p' es una variable apuntador que guarda esa dirección.
+char *p = "Hola";
+\end{lstlisting}
+    
+\end{enumerate}
+
+\subsection{Paso de arreglos a funciones}
+
+Cuando un arreglo se pasa como argumento a una función, lo que en realidad se copia en el parámetro es un \textbf{apuntador} a su primer elemento. Por esta razón, si queremos aplicar el paso por referencia a un arreglo, a diferencia de las variables comunes no tenemos que especificar en el parámetro de la función que es un apuntador (\texttt{*}), pues el arreglo en sí ya es un apuntador. El Código \ref{lst:ej-arreglo-funcion} muestra el patrón de uso:
+
+\begin{lstlisting}[
+    caption={Una función que recibe un arreglo: el parámetro \texttt{arr[]} es en realidad un \texttt{int *arr}.},
+    label={lst:ej-arreglo-funcion},
+]
+#include <stdio.h>
+void imprimir(int arr[], int n) {
+    for (int i = 0; i < n; i++) {
+        printf("%d ", arr[i]);
+    }
+}
+int main() {
+    int datos[5] = {10, 20, 30, 40, 50};
+    imprimir(datos, 5);
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-arreglo-funcion}, la función \texttt{imprimir} se declara con un parámetro \texttt{int arr[]}. La sintaxis \texttt{int arr[]} en una lista de parámetros es \textbf{equivalente} a \texttt{int *arr}: la función no recibe una copia del arreglo, sino un apuntador a su primer elemento.
+
+\section{Aritmética de apuntadores}
+
+En la sección anterior quedó claro que un nombre de arreglo se comporta como un apuntador a su primer elemento, y que un apuntador se puede usar con la notación de corchetes. Esa relación tiene una consecuencia más: las operaciones aritméticas sobre un apuntador están definidas en términos del tamaño del tipo al que apunta, lo que permite recorrer arreglos de manera muy natural.\\
+
+Cuando se le suma un entero a un apuntador, el resultado es un apuntador que apunta al elemento \texttt{n} posiciones adelante del original. La particularidad de la aritmética de apuntadores en C es que el ``avance'' no se mide en bytes, sino en \textbf{elementos}: sumar \texttt{1} a un \texttt{int *} no avanza 1 byte, sino \texttt{sizeof(int)} bytes (típicamente 4 u 8). El Código \ref{lst:ej-aritmetica-basica} muestra este comportamiento.
+
+\begin{lstlisting}[
+    caption={Aritmética de apuntadores: sumar un entero desplaza el apuntador por elementos, no por bytes.},
+    label={lst:ej-aritmetica-basica},
+]
+int arr[5] = {10, 20, 30, 40, 50};
+int *p = arr;
+printf("%d\n", *p);     // 10
+p = p + 1;              // avanza al segundo elemento
+printf("%d\n", *p);     // 20
+p = p + 2;              // avanza dos elementos más
+printf("%d\n", *p);     // 40
+p = p - 1;              // retrocede un elemento
+printf("%d\n", *p);     // 30
+\end{lstlisting}
+
+En el Código \ref{lst:ej-aritmetica-basica}, cada asignación a \texttt{p} lo desplaza por una cantidad que depende del tipo del apuntador. Si \texttt{p} fuera de tipo \texttt{char *}, sumar \texttt{1} avanzaría 1 byte; como es de tipo \texttt{int *}, suma \texttt{sizeof(int)} bytes, que es exactamente lo necesario para apuntar al siguiente entero del arreglo. Por eso \texttt{p + 1} apunta a \texttt{arr[1]}, \texttt{p + 2} a \texttt{arr[2]}, y así sucesivamente.
+
+\begin{important}
+    La aritmética de apuntadores en C \textbf{no} es la misma que la aritmética entera común. Si \texttt{p} apunta a un \texttt{int}, entonces \texttt{p + 1} no es lo mismo que la dirección de \texttt{p} más uno, sino la dirección de \texttt{p} más \texttt{sizeof(int)}. Esta es una de las fuentes de confusión más comunes al pasar de otros lenguajes, pero es también la que hace que la aritmética ``funcione'' con arreglos: \texttt{p + 1} siempre llega al siguiente elemento, independientemente del tamaño del tipo.
+\end{important}
+
+\noindent La diferencia entre \texttt{*p++} y \texttt{(*p)++} es una causa de errores común en C:
+
+\begin{itemize}
+    \item \texttt{*p++} se interpreta como \texttt{*(p++)}: incrementa el apuntador \texttt{p} a la siguiente dirección, y luego lee el valor de esa nueva dirección. El apuntador se mueve, el valor no se modifica directamente. Como no tenemos valores en la siguiente dirección, el valor que nos da estaría indefinido.
+    \item \texttt{(*p)++} incrementa el valor al que \texttt{p} apunta, sin mover el apuntador. Es el comportamiento que se usa normalmente cuando se quiere sumar uno al valor.
+\end{itemize}
+
+\subsection*{Las formas de iterar un arreglo}
+
+Una vez que se entiende la aritmética de apuntadores, recorrer un arreglo se vuelve muy flexible: hay al menos cuatro formas equivalentes de hacerlo, y se puede mezclar el uso de un apuntador (\texttt{int *}) con la notación de corchetes (\texttt{[]}) sin que el resultado cambie. El Código \ref{lst:ej-aritmetica-iteracion} muestra las cuatro formas aplicadas al mismo arreglo.
+
+\begin{lstlisting}[
+    caption={Cuatro formas equivalentes de recorrer un mismo arreglo, combinando apuntadores y subíndices.},
+    label={lst:ej-aritmetica-iteracion},
+]
+int arr[5] = {10, 20, 30, 40, 50};
+int n = 5;
+int *p;
+int i;
+
+// Forma 1: Índice al id del arreglo
+for (i = 0; i < n; i++) {
+    printf("%d ", arr[i]);
+}
+printf("\n");
+
+// Forma 2: Índice al apuntador sobre el arreglo
+p = arr;
+for (i = 0; i < n; i++) {
+    printf("%d ", p[i]);
+}
+printf("\n");
+
+// Forma 3: Indirección con desplazamiento sobre el nombre del arreglo
+for (i = 0; i < n; i++) {
+    printf("%d ", *(arr + i));
+}
+printf("\n");
+
+// Forma 4: Incremento del apuntador (sin variable índice)
+for (p = arr; p < arr + n; p++) {
+    printf("%d ", *p);
+}
+printf("\n");
+\end{lstlisting}
+
+El Código \ref{lst:ej-aritmetica-iteracion} imprime, en cada caso, la misma secuencia: \texttt{10 20 30 40 50}. Las cuatro formas producen el mismo resultado porque, como se vio en la sección anterior, \texttt{arr[i] == *(arr + i)} y \texttt{p[i] == *(p + i)}. Lo único que cambia entre una forma y otra es la \textbf{sintaxis} con que se accede al elemento, no el resultado:
+
+\begin{itemize}
+    \item \textbf{Forma 1} usa el nombre del arreglo con subíndice (\texttt{arr[i]}); es la más legible para alguien que viene de otros lenguajes.
+    
+    \item \textbf{Forma 2} usa un apuntador (\texttt{p}) con subíndice (\texttt{p[i]}); demuestra que un \texttt{int *} se puede trabajar exactamente como un arreglo.
+    
+    \item \textbf{Forma 3} usa el nombre del arreglo con indirección y desplazamiento (\texttt{*(arr + i)}); demuestra que el nombre del arreglo se puede trabajar como un apuntador.
+    
+    \item \textbf{Forma 4} elimina la variable de índice por completo y avanza el apuntador en cada vuelta (\texttt{p++}); es la forma más ``pura'' de aritmética de apuntadores.
+\end{itemize}
+
+\subsection{Diferencia entre apuntadores}
+
+Cuando se tienen dos apuntadores que apuntan al mismo arreglo, su diferencia indica \textbf{cuántos elementos} hay entre ellos (no cuántos bytes). El resultado es de tipo \texttt{ptrdiff\_t}, un entero con signo definido en \texttt{<stddef.h>}. El Código \ref{lst:ej-aritmetica-diferencia} muestra un ejemplo de uso.
+
+\begin{lstlisting}[
+    caption={Diferencia entre apuntadores que apuntan al mismo arreglo.},
+    label={lst:ej-aritmetica-diferencia},
+]
+int arr[5] = {10, 20, 30, 40, 50};
+int *p1 = &arr[1];
+int *p2 = &arr[4];
+printf("%td\n", p2 - p1);  // 3
+\end{lstlisting}
+
+En el Código \ref{lst:ej-aritmetica-diferencia}, \texttt{p2} apunta a \texttt{arr[4]} y \texttt{p1} apunta a \texttt{arr[1]}; la diferencia \texttt{p2 - p1} vale \texttt{3}, porque entre \texttt{arr[1]} y \texttt{arr[4]} hay tres posiciones. Si los apuntadores no apuntan al mismo arreglo, el resultado es indefinido. La diferencia entre apuntadores es útil, por ejemplo, para calcular la longitud de un fragmento de un arreglo: \texttt{fin - inicio} da el número de elementos entre dos apuntadores del mismo tipo.
+
+\section{Apuntadores múltiples}
+
+Un apuntador puede apuntar a cualquier tipo de dato, y entre los tipos que puede apuntar está otro apuntador. Un apuntador a apuntador es, en pocas palabras, una variable que almacena la dirección de otra variable que, a su vez, almacena la dirección de un dato. Esta sección explica cómo se declaran, cómo se usan y para qué sirven, prestando atención al hecho de que se pueden encadenar más niveles: un apuntador a un apuntador a un apuntador sería \texttt{int ***}, y así sucesivamente.
+
+\subsection{Concepto de apuntador a apuntador}
+
+\splitpar{
+Un apuntador a apuntador es como un catálogo de bibliotecas: el catálogo tiene la dirección de la biblioteca, y la biblioteca tiene la dirección del libro que buscas. Hay que dar dos pasos para llegar al libro: del catálogo a la biblioteca, y de la biblioteca al libro. Si sólo tienes la dirección de la biblioteca pero no el catálogo, no puedes llegar al libro, porque la biblioteca no sabe qué libro buscas; el catálogo, en cambio, contiene la información que necesitas para llegar a la biblioteca correcta.
+}{
+Técnicamente, un apuntador a apuntador es una variable que contiene una dirección de memoria como cualquier otro apuntador; lo que cambia es el tipo de dato apuntado. Un \texttt{int *} contiene la dirección de un \texttt{int}; un \texttt{int **} contiene la dirección de un \texttt{int *}, es decir, la dirección de otro apuntador. La indirección múltiple (usar varios \texttt{*}) atraviesa varios niveles hasta llegar al dato original. No hay límite teórico al número de niveles: en la práctica, con tres (\texttt{int ***}) ya el código se vuelve difícil de leer, y más allá de eso se considera mal estilo.
+}
+
+\subsection{Declaración y desreferencia}
+
+Para declarar un apuntador a apuntador se añade un asterisco más a la declaración de un apuntador normal. La sintaxis es:
+
+\begin{lstlisting}[
+    numbers=none,
+]
+tipo **nombre;
+\end{lstlisting}
+
+\noindent donde \texttt{tipo} es el tipo del dato final al que, transitivamente, se llegará. El Código \ref{lst:ej-apuntador-multiple-declaracion} muestra la declaración, inicialización y desreferencia en un ejemplo simple.
+
+\begin{lstlisting}[
+    caption={Cadena de apuntadores: \texttt{pp} apunta a \texttt{p}, que apunta a \texttt{x}.},
+    label={lst:ej-apuntador-multiple-declaracion},
+]
+int x = 5;
+int *p = &x;
+int **pp = &p;
+printf("x     = %d\n", x);
+printf("*p    = %d\n", *p);
+printf("**pp  = %d\n", **pp);
+printf("\n");
+printf("p     = %p\n", p);
+printf("pp    = %p\n", pp);
+printf("*pp   = %p\n", *pp);
+\end{lstlisting}
+
+En el Código \ref{lst:ej-apuntador-multiple-declaracion}, \texttt{x} es un \texttt{int}, \texttt{p} es un \texttt{int *} que guarda la dirección de \texttt{x}, y \texttt{pp} es un \texttt{int **} que guarda la dirección de \texttt{p}. La cadena es: \texttt{pp} apunta a \texttt{p}, \texttt{p} apunta a \texttt{x}. Cada nivel de indirección se atraviesa con un \texttt{*} más:
+
+\begin{itemize}
+    \item \texttt{*p} lee el valor de \texttt{x}: \texttt{5}.
+    \item \texttt{**pp} lee lo que \texttt{*pp} apunta, que es \texttt{p}, y luego lee lo que \texttt{p} apunta, que es \texttt{x}: también \texttt{5}.
+    \item \texttt{*pp} (un solo \texttt{*}) lee lo que \texttt{pp} apunta, que es la dirección de \texttt{x}: imprime una dirección de memoria, no un entero.
+\end{itemize}
+
+\begin{itemize}
+    \item \texttt{pp} es de tipo \texttt{int **}.
+    \item \texttt{*pp} es de tipo \texttt{int *}: el apuntador al que \texttt{pp} apunta.
+    \item \texttt{**pp} es de tipo \texttt{int}: el valor al que, transitivamente, se llega.
+\end{itemize}
+
+Confundir \texttt{*} con \texttt{**}, o aplicar la indirección el número equivocado de veces, da errores de compilación o de ejecución.
+
+\subsection*{Usos comunes de los apuntadores múltiples}
+
+\subsubsection*{Modificar un apuntador desde una función}
+
+Así como un \texttt{int *} permite que una función modifique una variable del llamador, un \texttt{int **} permite que una función modifique un \textbf{apuntador} del llamador. El Código \ref{lst:ej-apuntador-multiple-funcion} muestra una función que recibe la dirección de un apuntador y le asigna un nuevo valor.
+
+\begin{lstlisting}[
+    caption={Función que modifica un apuntador del llamador usando \texttt{int **}.},
+    label={lst:ej-apuntador-multiple-funcion},
+]
+#include <stdio.h>
+void reasignar(int **pp, int *nuevo) {
+    *pp = nuevo;
+}
+int main() {
+    int x = 5, y = 10;
+    int *p = &x;
+
+    printf("Antes: *p = %d\n", *p);
+    reasignar(&p, &y);
+    printf("Después: *p = %d\n", *p);
+
+    return 0;
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-apuntador-multiple-funcion} imprime \texttt{Antes: *p = 5} y \texttt{Después: *p = 10}. La función \texttt{reasignar} recibe dos cosas: la dirección de un apuntador (\texttt{int **pp}) y la dirección de un entero (\texttt{int *nuevo}). Al ejecutar \texttt{*pp = nuevo}, la función no copia el valor de \texttt{nuevo} en \texttt{pp}: modifica lo que \texttt{pp} apunta, es decir, modifica \texttt{p} en el \texttt{main}. Tras la llamada, \texttt{p} ya no apunta a \texttt{x}, sino a \texttt{y}, y por eso \texttt{*p} vale \texttt{10}. Este patrón es útil cuando una función necesita ``devolver'' un apuntador a algo que se construye dentro de ella, o cuando se quiere inicializar un apuntador en un solo lugar centralizado.
+
+\subsubsection*{Arreglos de apuntadores: matrices}
+
+Un \texttt{int **} es la forma natural de representar una estructura bidimensional donde las filas tienen tamaños distintos o donde se quieren tratar como entidades independientes. El Código \ref{lst:ej-apuntador-multiple-matriz} muestra el patrón.
+
+\begin{lstlisting}[
+    caption={Uso de \texttt{int **} como arreglo de apuntadores a filas.},
+    label={lst:ej-apuntador-multiple-matriz},
+]
+#include <stdio.h>
+int main() {
+    int a[3] = {1, 2, 3};
+    int b[3] = {4, 5, 6};
+    int c[3] = {7, 8, 9};
+
+    int *filas[3] = {a, b, c};
+    int **pp = filas;
+
+    printf("%d\n", pp[0][1]);
+    printf("%d\n", pp[1][1]);
+    printf("%d\n", pp[2][1]);
+
+    return 0;
+}
+\end{lstlisting}
+
+El Código \ref{lst:ej-apuntador-multiple-matriz} imprime, en orden, \texttt{2}, \texttt{5} y \texttt{8}. La línea \texttt{int **pp = filas;} aprovecha que \texttt{filas} es de tipo \texttt{int *[3]} (arreglo de apuntadores), que decae a \texttt{int **} al asignarse a \texttt{pp}. Una vez hecha la asignación, \texttt{pp} se comporta como un apuntador a la primera fila, y la sintaxis de doble subíndice \texttt{pp[i][j]} accede a la fila \texttt{i} y a la columna \texttt{j} dentro de esa fila. La sección de gestión dinámica de memoria (Tema 9) cubre cómo crear estas estructuras de forma flexible, asignando memoria con \texttt{malloc} en lugar de usar arreglos de tamaño fijo.
+
+\subsubsection*{Argumentos de línea de comandos}
+
+Un tercer contexto clásico donde aparecen los \texttt{int **} es la firma de la función \texttt{main} cuando el programa recibe argumentos desde la línea de comandos:
+
+\begin{lstlisting}[
+    caption={Firma estándar de \texttt{main} con argumentos de línea de comandos.},
+    label={lst:ej-apuntador-multiple-main},
+]
+int main(int argc, char **argv) {
+    printf("Programa: %s\n", argv[0]);
+    for (int i = 1; i < argc; i++) {
+        printf("Argumento %d: %s\n", i, argv[i]);
+    }
+    return 0;
+}
+\end{lstlisting}
+
+En el Código \ref{lst:ej-apuntador-multiple-main}, \texttt{argv} es un \texttt{char **}: un apuntador al primer elemento de un arreglo de cadenas (\texttt{char *}), donde \texttt{argv[0]} es el nombre del programa, \texttt{argv[1]} es el primer argumento, y así sucesivamente. La forma \texttt{char **argv} se lee como ``apuntador a apuntador a carácter'', y refleja la estructura de los argumentos: cada argumento es una cadena (\texttt{char *}), y hay varios de ellos (de ahí el \texttt{**}). Los detalles de cómo el sistema operativo pasa estos argumentos al programa se cubren cuando se estudia la interacción con el sistema en temas posteriores.
+
+\stepcounter{section}
+\renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
+\addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
+\bibliographystyle{IEEEtran}
+\bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+
+\end{document}
