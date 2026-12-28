@@ -20,9 +20,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 --------------------------------------------------------------------
-Scope: this license applies to the files under config/ (preamble,
-header, header-alt, colors, and related configuration macros)
-authored by Oscar Cabrera Rojas. It does not apply to the
-educational content (see /LICENSE) nor to third-party resources
-referenced from these configuration files, such as institutional
+Scope: this license applies to the files under config/ (callout-boxes,
+code-circled-numbers, colors, definition-frame, header, inline-code,
+listing, preamble, splitpar) authored by Oscar Cabrera Rojas. It does not
+apply to the educational content (see /LICENSE) nor to third-party
+resources referenced from these configuration files, such as institutional
 logos loaded via \includegraphics (see /NOTICE).
