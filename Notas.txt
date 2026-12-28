@@ -42,3 +42,11 @@ Notas sobre el curso:
 - Hablar de cómo controlar la cantidad de decimales que saca printf con %.nf
 - Sobre sobre el prompt en el Archivo 02 está incompleta. XD
 - Typo fpuede en Archivo 02 (sección enlazado en proceso de compilación).
+
+Sobre la migración de entorno:
+- Idealmente cada documento de tema por separado debería tener: imágenes, bibliografía y código propio. Lo que significa que en el preámbulo individual deben de especificarse para cada caso las siguientes rutas:
+  \graphicspath{{shared-media/}{shared-media/logos/}{...}}
+  \lstset{inputpath=basic/code/}
+(Permitiendo el uso de rutas relativas a esos directorios para más simplicidad)
+Y en el caso de la bibliografía, dentro del primer argumento de: \ifSubfilesClassLoaded:
+  \bibliography{<basic|intermediate|advanced>/bibliography/main, <basic|intermediate|advanced>/bibliography/web, <basic|intermediate|advanced>/bibliography/misc}
