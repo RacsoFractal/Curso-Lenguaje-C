@@ -1,0 +1,124 @@
+\documentclass[advanced/docs/material_apoyo/material-completo-avanzado]{subfiles}
+
+\input{config/preamble}
+\graphicspath{{shared-media/logos/}{advanced/media/}}
+
+\begin{document}
+\newcommand{\topicname}{Temario}
+
+\infocursolayout
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+}{%
+% --- Book ---
+\newpage
+\renewcommand{\thesubsection}{\arabic{subsection}.\hspace{-10pt}}
+\addcontentsline{toc}{section}{\topicname}
+}
+
+\large
+
+\begin{center}
+    {\Huge \topicname{} - Lenguaje C (Avanzado) } \\[5mm]
+    \textcolor{darkgray}{\Large Facultad de Ingeniería UNAM} \\[1cm]
+\end{center}
+
+\begin{flushright}
+\begin{tabular}{@{}r@{ }l@{}}
+    \textbf{Modalidad:} & Híbrida. \\
+    \textbf{Duración:}  & 20 horas. \\
+    \textbf{Horario:} & 9:00 a 13:00 hrs. \\
+\end{tabular}
+\end{flushright}
+
+\noindent \textbf{Introducción:} El desarrollo de \textit{software} escalable requiere una estructuración rigurosa y un aprovechamiento exhaustivo de la arquitectura de la máquina. Este curso explora las capacidades de bajo nivel y diseño arquitectónico de C, dotando al estudiante de las herramientas para construir proyectos complejos, interactuar directamente con el sistema operativo y aplicar paradigmas avanzados como la programación genérica y la metaprogramación. \\
+
+\noindent \textbf{Objetivo:} Al finalizar este curso, el alumno será capaz de diseñar, organizar y automatizar proyectos de \textit{software} distribuidos en múltiples archivos. Podrá implementar estructuras y algoritmos genéricos, optimizar el uso de la memoria a nivel de sistema y aprovechar las características avanzadas del preprocesador para crear código modular, robusto y altamente reutilizable. \\
+
+\noindent \textbf{Perfil de ingreso:} El curso está dirigido a personas con experiencia sólida en el desarrollo de programas en lenguaje C y manipulación de recursos del sistema. Se recomienda contar con:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Dominio de apuntadores, aritmética de memoria y paso por referencia.
+    \item Familiaridad con la asignación y liberación de memoria dinámica.
+    \item Experiencia en la creación y el uso de tipos de datos abstractos.
+    \item Conocimiento sobre la lectura y escritura en flujos de archivos.
+\end{itemize}
+
+\vspace{5pt}
+% Fuente local: el bloque completo del perfil de egreso cabe en la página 1.
+\begingroup
+\fontsize{11.5}{13.5}\selectfont
+\noindent \textbf{Perfil de egreso:} Al concluir el curso, el alumno será capaz de:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Organizar y automatizar la compilación de proyectos estructurados en múltiples archivos.
+    \item Desarrollar algoritmos y contenedores mediante técnicas de programación genérica.
+    \item Aplicar patrones de diseño modular empleando tipos opacos e interfaces polimórficas.
+    \item Optimizar el uso de memoria a través de la alineación y el empaquetado de datos.
+    \item Generar código dinámico y validaciones mediante el uso avanzado del preprocesador.
+    \item Integrar llamadas al sistema, manejo de señales y bibliotecas dinámicas en sus aplicaciones.
+\end{itemize}
+\endgroup
+\newpage
+\vspace{5pt}
+\noindent \textbf{Materiales y metodologías:} Para el cumplimiento de los objetivos del curso, se hará uso de:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Documentos de apoyo para el acompañamiento teórico de los temas.
+    \item Diapositivas de exposición durante las sesiones.
+    \item Explicaciones en vivo de los conceptos teóricos.
+    \item Ejercicios de programación guiados durante las sesiones síncronas.
+    \item Ejercicios de tarea prácticos.
+    \item Proyecto integrador final.
+\end{itemize}
+
+\vspace{5pt}
+\noindent \textbf{Contenidos:}
+
+\begin{temario}
+    \item \textbf{Trabajo en proyectos multiarchivo}
+        \begin{temario}
+            \item Archivos de cabecera.
+            \item Guardas de inclusión.
+            \item Proceso de enlazado.
+            \item Ámbito y clases de almacenamiento.
+            \item Automatización con Makefile.
+        \end{temario}
+    \item \textbf{Programación genérica}
+        \begin{temario}
+            \item Apuntadores genéricos.
+            \item Manipulación directa de bloques de memoria.
+            \item Apuntadores a funciones y tablas de salto.
+            \item \textit{Callbacks} y algoritmos genéricos.
+            \item Funciones variádicas.
+        \end{temario}
+    \item \textbf{Diseño modular y estructuras genéricas}
+        \begin{temario}
+            \item Tipos incompletos y tipos opacos.
+            \item Contenedores genéricos y propiedad de memoria.
+            \item Constructores, destructores y liberación delegada.
+            \item Composición y extensión de estructuras.
+            \item Interfaces polimórficas y tablas de despacho.
+        \end{temario}
+    \item \textbf{Arquitectura de memoria y programación de bajo nivel}
+        \begin{temario}
+            \item Anatomía de un proceso en memoria.
+            \item Alineación, relleno y empaquetado de estructuras.
+            \item Uniones avanzadas y campos de bits.
+            \item Calificadores de tipo avanzados.
+        \end{temario}
+    \item \textbf{Preprocesador avanzado y metaprogramación}
+        \begin{temario}
+            \item Macros avanzadas.
+            \item Patrón \textit{X-Macros} para generación de código.
+            \item Selección genérica y aserciones en compilación.
+        \end{temario}
+    \item \textbf{Interacción con el sistema operativo}
+        \begin{temario}
+            \item Bibliotecas estáticas y dinámicas.
+            \item Llamadas al sistema y descriptores de archivo.
+            \item Gestión de errores del sistema y manejo de señales.
+        \end{temario}
+\end{temario}
+
+\infocursolayoutend
+
+\end{document}

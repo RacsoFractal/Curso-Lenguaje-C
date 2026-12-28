@@ -1,13 +1,17 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
 \graphicspath{{shared-media/}{shared-media/logos/}{basic/media/03_sintaxis}}
-\newcommand{\doctitle}{\topicnumber. Sintaxis básica}
 \newcommand{\coursename}{Introducción a la programación con Lenguaje C (Básico)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{3}
+\newcommand{\topicname}{Sintaxis básica}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -20,7 +24,19 @@
 \thispagestyle{fancy}
 \newpage
 \pagenumbering{arabic}
-\setcounter{page}{1}
+\setcounter{page}{1}%
+}{%
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}\\[5mm]
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 Como en todo lenguaje, en C existe una cierta \textbf{sintaxis} que debe cumplirse: cómo se combinan y ordenan las palabras para formar instrucciones con significado. En el contexto de la programación, la sintaxis define \textit{exactamente} cómo debe escribirse todo en el programa. Si un elemento está mal escrito no sólo no cumplirá la función que tiene prevista, sino que esto creará también un error que no permitirá al programa ni siquiera ser compilado.
 
@@ -615,10 +631,13 @@ int main(){
 
 En términos de estilo, los buenos comentarios explican \textit{el porqué} más que \textit{lo que hace el código}: el código en sí ya muestra qué hace, pero rara vez deja ver por qué se eligió esa solución o qué partes son las importantes. Un buen comentario no repite lo que la línea dice; añade información que la línea no puede expresar por sí sola.
 
+\ifSubfilesClassLoaded{%
 \stepcounter{section}
 \renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
 \addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
 \bibliographystyle{IEEEtran}
 \bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+}{%
+}
 
 \end{document}

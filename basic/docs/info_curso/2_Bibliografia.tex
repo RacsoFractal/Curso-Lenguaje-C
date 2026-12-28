@@ -1,32 +1,27 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
 \graphicspath{{shared-media/logos/}{basic/media/}}
 \setlist[enumerate,1]{label=\textbf{\arabic*.}, font=\bfseries}
-\geometry{
-    includehead,
-    nomarginpar,
-    headheight = 3.3cm,
-    top = 1cm,
-    left = 3cm,
-    right = 3cm,
-    bottom = 3cm,
-    footskip = 30pt
-}
-\pagestyle{fancy}
-\fancyhead{}\fancyfoot{}
-\fancyhead[L]{\includegraphics[height=2.8cm,keepaspectratio]{fi_color.png}}
-\fancyhead[C]{\Large Facultad de Ingeniería \\[5mm] \textbf{Departamento de Computación} \\ Cursos Intersemestrales \vfill}
-\fancyhead[R]{\vspace{8mm}\includegraphics[width=2.7cm,keepaspectratio]{ing_compu.png}}
-\renewcommand{\headrulewidth}{1pt}
-\fancyfoot[C]{\thepage}
 
 \begin{document}
+\newcommand{\topicname}{Bibliografía}
+
+\infocursolayout
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+}{%
+% --- Book ---
+\newpage
+\renewcommand{\thesubsection}{\arabic{subsection}.\hspace{-10pt}}
+\addcontentsline{toc}{section}{\topicname}
+}
 
 \large
 
 \begin{center}
-    {\Huge Bibliografía - Introducción a la programación con lenguaje C } \\[5mm]
+    {\Huge \topicname - Introducción a la programación con lenguaje C } \\[5mm]
     \textcolor{darkgray}{\Large Facultad de Ingeniería UNAM} \\[1cm]
 \end{center}
 
@@ -46,8 +41,16 @@ Por esta razón es que dentro de la bibliografía recomendada se inlcuye la docu
 
 Esta obra responde a la necesidad de ofrecer al alumno una fuente complementaria enfocada en el proceso de aprendizaje. La amplitud de los temas tratados y la profundidad con la que son desarrollados convierten a esta obra en una referencia adecuada tanto para reforzar los contenidos abordados durante el curso, como para profundizar en aquellos aspectos que el alumno desee explorar con mayor detalle.
 
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
 \nocite{*}
 \renewcommand{\refname}{Bibliografía}
 \bibliographystyle{ieeetr}
 \bibliography{basic/bibliography/main}
+}{%
+% --- Book ---
+}
+
+\infocursolayoutend
+
 \end{document}

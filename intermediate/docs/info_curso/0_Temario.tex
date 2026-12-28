@@ -1,0 +1,125 @@
+\documentclass[intermediate/docs/material_apoyo/material-completo-intermedio]{subfiles}
+
+\input{config/preamble}
+\graphicspath{{shared-media/logos/}{intermediate/media/}}
+
+\begin{document}
+\newcommand{\topicname}{Temario}
+
+\infocursolayout
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+}{%
+% --- Book ---
+\newpage
+\renewcommand{\thesubsection}{\arabic{subsection}.\hspace{-10pt}}
+\addcontentsline{toc}{section}{\topicname}
+}
+
+\large
+
+\begin{center}
+    {\Huge \topicname - Lenguaje C (Intermedio) } \\[5mm]
+    \textcolor{darkgray}{\Large Facultad de Ingeniería UNAM} \\[1cm]
+\end{center}
+
+\begin{flushright}
+\begin{tabular}{@{}r@{ }l@{}}
+    \textbf{Modalidad:} & Híbrida. \\
+    \textbf{Duración:}  & 20 horas. \\
+    \textbf{Horario:} & 9:00 a 13:00 hrs. \\
+\end{tabular}
+\end{flushright}
+
+\noindent \textbf{Introducción:} El lenguaje C destaca en el entorno tecnológico por otorgar al programador el control directo sobre la memoria y los recursos del sistema. Este curso aborda dichos mecanismos, dotando al estudiante de las herramientas necesarias para construir aplicaciones más complejas, eficientes y persistentes, a la vez que introduce técnicas fundamentales para el diagnóstico de errores. \\
+
+\noindent \textbf{Objetivo:} Al finalizar este curso, el alumno será capaz de comprender cómo se estructura y gestiona la información a un nivel más profundo, podrá desarrollar programas que gestionen la memoria de forma dinámica, agrupen información en tipos de datos abstractos y conserven su estado mediante el manejo de archivos. Asimismo, contará con los conocimientos metodológicos y prácticos para depurar código y diagnosticar problemas a nivel de sistema. \\
+
+\noindent \textbf{Perfil de ingreso:} El curso está dirigido a personas que ya cuenten con bases sólidas de lógica algorítmica y sintaxis en el lenguaje C. Se recomienda contar con:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Dominio de variables, operadores y estructuras de control.
+    \item Familiaridad en el uso de arreglos y cadenas de caracteres.
+    \item Experiencia sobre la definición y el uso de funciones.
+    \item Conocimiento sobre el proceso de compilación y ejecución de programas.
+\end{itemize}
+
+\noindent \textbf{Perfil de egreso:} Al concluir el curso, el alumno será capaz de:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Manipular direcciones de memoria y pasar argumentos por referencia mediante el uso de apuntadores.
+    \item Diseñar y utilizar tipos de datos abstractos.
+    \item Administrar eficientemente el ciclo de vida de la memoria dinámica.
+    \item Diagnosticar, rastrear y corregir errores de ejecución.
+    \item Persistir y recuperar información mediante la manipulación de archivos.
+    \item Crear aplicaciones funcionales haciendo uso de buenas prácticas.
+\end{itemize}
+
+\newpage
+
+\vspace{5pt}
+\noindent \textbf{Materiales y metodologías:} Para el cumplimiento de los objetivos del curso, se hará uso de:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Documentos de apoyo para el acompañamiento teórico de los temas.
+    \item Diapositivas de exposición durante las sesiones.
+    \item Explicaciones en vivo de los conceptos teóricos.
+    \item Ejercicios de programación guiados durante las sesiones síncronas.
+    \item Ejercicios de tarea prácticos.
+    \item Proyecto integrador final.
+\end{itemize}
+
+\vspace{5pt}
+\noindent \textbf{Contenidos:}
+
+\begin{temario}
+    \item \textbf{Apuntadores}
+        \begin{temario}
+            \item Apuntadores a variables.
+            \item Operador indirección.
+            \item Arreglos como apuntadores.
+            \item Paso de variables por valor y por referencia.
+            \item Apuntadores múltiples.
+        \end{temario}
+    \item \textbf{Tipos de datos abstractos}
+        \begin{temario}
+            \item Tipo de dato estructura.
+            \item Alias para tipos de datos.
+            \item Miembros como apuntadores.
+            \item Enumeraciones y uniones.
+        \end{temario}
+    \item \textbf{Memoria dinámica}
+        \begin{temario}
+            \item Memoria estática y dinámica.
+            \item Funciones de gestión de memoria.
+            \item Arreglos dinámicos.
+            \item Fugas de memoria.
+        \end{temario}
+    \item \textbf{Depuración y diagnóstico de memoria}
+        \begin{temario}
+            \item Aserciones en tiempo de ejecución.
+            \item Uso del depurador GDB.
+            \item Depuración visual en entornos integrados.
+            \item Análisis de violaciones de segmento.
+            \item Detección de fugas de memoria.
+        \end{temario}
+    \item \textbf{Manejo de archivos}
+        \begin{temario}
+            \item Flujos de datos.
+            \item Apertura, cierre y modos de acceso.
+            \item Lectura y escritura de texto.
+            \item Serialización básica.
+            \item Fin de archivo y manejo de errores.
+        \end{temario}
+    \item \textbf{Complementos útiles al lenguaje}
+        \begin{temario}
+            \item Declaración de constantes.
+            \item Buenas prácticas de programación.
+            \item Operadores a nivel de bits.
+            \item Comentarios de documentación.
+            \item Bibliotecas de uso conveniente.
+            \item Generación de números pseudo-aleatorios.
+        \end{temario}
+\end{temario}
+
+\infocursolayoutend
+
+\end{document}

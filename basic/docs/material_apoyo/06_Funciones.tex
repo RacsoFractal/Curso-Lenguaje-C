@@ -1,12 +1,16 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
-\newcommand{\doctitle}{\topicnumber. Funciones}
 \newcommand{\coursename}{Introducción a la programación con Lenguaje C (Básico)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{6}
+\newcommand{\topicname}{Funciones}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -20,6 +24,18 @@
 \newpage
 \pagenumbering{arabic}
 \setcounter{page}{1}
+}{%
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}\\[5mm]
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 Conforme vamos agregando elementos a nuestra concepción del lenguaje somos capaces de hacer programas cada vez más complejos que, en consecuencia, van creciendo en extensión, lo cual es una consecuencia muy natural. Los sistemas suelen tener miles de líneas de código, y para poder trabajar con sistemas tan grandes es necesario tener organizado el código fuente.
 

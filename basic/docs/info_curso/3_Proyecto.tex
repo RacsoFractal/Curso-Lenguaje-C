@@ -1,32 +1,27 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
 \graphicspath{{shared-media/logos/}{basic/media/}}
 \setlist[enumerate,1]{label=\textbf{\arabic*.}, font=\bfseries}
-\geometry{
-    includehead,
-    nomarginpar,
-    headheight = 3.3cm,
-    top = 1cm,
-    left = 3cm,
-    right = 3cm,
-    bottom = 3cm,
-    footskip = 30pt
-}
-\pagestyle{fancy}
-\fancyhead{}\fancyfoot{}
-\fancyhead[L]{\includegraphics[height=2.8cm,keepaspectratio]{fi_color.png}}
-\fancyhead[C]{\Large Facultad de Ingeniería \\[5mm] \textbf{Departamento de Computación} \\ Cursos Intersemestrales \vfill}
-\fancyhead[R]{\vspace{8mm}\includegraphics[width=2.7cm,keepaspectratio]{ing_compu.png}}
-\renewcommand{\headrulewidth}{1pt}
-\fancyfoot[C]{\thepage}
 
 \begin{document}
+\newcommand{\topicname}{Proyecto final}
+
+\infocursolayout
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+}{%
+% --- Book ----
+\newpage
+\renewcommand{\thesubsection}{\arabic{subsection}.\hspace{-10pt}}
+\addcontentsline{toc}{section}{\topicname}
+}
 
 \large
 
 \begin{center}
-    {\Huge Proyecto final - Introducción a la programación con lenguaje C } \\[5mm]
+    {\Huge \topicname - Introducción a la programación con lenguaje C } \\[5mm]
     \textcolor{darkgray}{\Large Facultad de Ingeniería UNAM} \\[1cm]
 \end{center}
 
@@ -95,5 +90,7 @@ gcc -Wall -std=c99 -o main cajero.c main.c
 \subsection*{Entregables}
 
 Deberán entregar un archivo \textbf{\texttt{.zip}} que contenga todos los códigos fuente (\texttt{.c} y \texttt{.h}) necesarios para que su proyecto compile correctamente, de manera similar a la estructura de archivos que se les entregó como base.
+
+\infocursolayoutend
 
 \end{document}

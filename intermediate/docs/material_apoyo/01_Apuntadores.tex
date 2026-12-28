@@ -1,12 +1,17 @@
-\documentclass{article}
+\documentclass[intermediate/docs/material_apoyo/material-completo-intermedio]{subfiles}
 
 \input{config/preamble}
-\newcommand{\doctitle}{\topicnumber. Apuntadores}
 \newcommand{\coursename}{Lenguaje C (Intermedio)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{1}
+\newcommand{\topicname}{Apuntadores}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -20,6 +25,18 @@
 \newpage
 \pagenumbering{arabic}
 \setcounter{page}{1}
+}{%
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}\\[5mm]
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 \section{Apuntadores a variables}
 
@@ -530,10 +547,15 @@ int main(int argc, char **argv) {
 
 En el Código \ref{lst:ej-apuntador-multiple-main}, \texttt{argv} es un \texttt{char **}: un apuntador al primer elemento de un arreglo de cadenas (\texttt{char *}), donde \texttt{argv[0]} es el nombre del programa, \texttt{argv[1]} es el primer argumento, y así sucesivamente. La forma \texttt{char **argv} se lee como ``apuntador a apuntador a carácter'', y refleja la estructura de los argumentos: cada argumento es una cadena (\texttt{char *}), y hay varios de ellos (de ahí el \texttt{**}). Los detalles de cómo el sistema operativo pasa estos argumentos al programa se cubren cuando se estudia la interacción con el sistema en temas posteriores.
 
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
 \stepcounter{section}
 \renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
 \addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
 \bibliographystyle{IEEEtran}
-\bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+\bibliography{intermediate/bibliography/main, intermediate/bibliography/web, intermediate/bibliography/misc}
+}{%
+% --- Book ---
+}
 
 \end{document}

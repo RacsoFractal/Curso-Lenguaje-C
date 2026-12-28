@@ -1,13 +1,18 @@
-\documentclass{article}
+\documentclass[intermediate/docs/material_apoyo/material-completo-intermedio]{subfiles}
 
 \input{config/preamble}
-\newcommand{\doctitle}{\topicnumber. Complementos útiles al lenguaje}
 \newcommand{\coursename}{Lenguaje C (Intermedio)}
 \input{config/header}
 \addtolength{\cftsubsecnumwidth}{1em}
 
 \begin{document}
 \newcommand{\topicnumber}{6}
+\newcommand{\topicname}{Complementos útiles al lenguaje}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
+% --- Standalone
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -21,6 +26,19 @@
 \newpage
 \pagenumbering{arabic}
 \setcounter{page}{1}
+}{%
+% --- Book ---
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}\\[5mm]
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 Durante los primeros temas del curso, se cubrió la sintaxis básica del lenguaje y se estudiaron por separado los bloques de construcción que existen para crear programas desde los conceptos más sencillos y que existen en todos los lenguajes de programación (variables, estructuras de control, arreglos, funciones); sabiendo esto es fácil que el estudiante empiece a crear programas sencillos que empiecen a cumplir algún rol dentro de su propio flujo de trabajo, automatizar cosas sencillas. A su vez, tras practicar los temas 3-6, el estudiante desarrollará dominio en el funcionamiento de cualquier tipo de programa, de tal forma que le será sencillo mudarse a otras tecnologías. Si bien los temas 7-9 son parte fundamental del lenguaje, representan aspectos que la mayoría de tecnologías modernas maneja de forma automática o más amigable, por lo que puede resultar engorroso aprenderlas para la persona que escogiera tomar el curso como una introducción general a la programación, aún así, quedará satisfecha en llegar hasta el punto de únicamente entender los conceptos sin meterse en la implementación concreta, pues estos temas no dejan de estar presentes en cualquier tecnología de desarrollo, por muy escondida que esté.\\
 

@@ -1,12 +1,16 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
-\newcommand{\doctitle}{\topicnumber. Arreglos}
 \newcommand{\coursename}{Introducción a la programación con Lenguaje C (Básico)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{5}
+\newcommand{\topicname}{Arreglos}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -19,7 +23,19 @@
 \thispagestyle{fancy}
 \newpage
 \pagenumbering{arabic}
-\setcounter{page}{1}
+\setcounter{page}{1}%
+}{%
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}\\[5mm]
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 Hasta ahora, las variables que hemos visto almacenan \textbf{un solo valor} a la vez: un entero, un flotante, un carácter. Sin embargo, los programas reales casi siempre necesitan manejar \textbf{conjuntos de valores} del mismo tipo: las notas de un alumno, los precios de una lista de productos, las letras de una palabra. Para esos casos se utilizan \textbf{arreglos} (\textit{arrays}): colecciones ordenadas de elementos del mismo tipo, almacenados en posiciones \textbf{contiguas de memoria} y accesibles mediante un \textbf{índice} numérico.
 

@@ -1,12 +1,17 @@
-\documentclass{article}
+\documentclass[intermediate/docs/material_apoyo/material-completo-intermedio]{subfiles}
 
 \input{config/preamble}
-\newcommand{\doctitle}{\topicnumber. Tipos de datos abstractos}
 \newcommand{\coursename}{Lenguaje C (Intermedio)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{2}
+\newcommand{\topicname}{Tipos de datos abstractos}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -20,6 +25,19 @@
 \newpage
 \pagenumbering{arabic}
 \setcounter{page}{1}
+}{%
+% --- Book ---
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 Hasta ahora, a todos los tipos de datos que el estudiante conoce nos hemos referido como \textit{primitivos}. Los tipos de dato primitivos se definen como aquellos que ya vienen integrados listos para usar en el lenguaje y que son atómicos, es decir, no están compuestos por otros tipos de datos. Es decir, se puede pensar en ellos como indivisibles y, a fin de cuentas, el bloque más básico dentro de la construcción de programas.
 

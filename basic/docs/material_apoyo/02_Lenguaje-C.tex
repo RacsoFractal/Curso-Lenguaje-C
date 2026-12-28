@@ -1,13 +1,17 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
 \graphicspath{{shared-media/}{shared-media/logos/}{basic/media/02_C}}
-\newcommand{\doctitle}{\topicnumber. Preparando el entorno de desarrollo en C}
 \newcommand{\coursename}{Introducción a la programación con Lenguaje C (Básico)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{2}
+\newcommand{\topicname}{Preparando el entorno de desarrollo en C}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -21,8 +25,20 @@
 \newpage
 \pagenumbering{arabic}
 \setcounter{page}{1}
+}{%
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}\\[5mm]
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
-\section{¿Por qué C?} \
+\section{¿Por qué C?}
 
 Antes de empezar a programar en C, vale la pena hacer una pausa y preguntar: ¿por qué C y no otro lenguaje? El ecosistema actual ofrece opciones más modernas, más amigables para principiantes, o más populares en ciertos nichos. Para responderlo nos hemos apoyado en cinco fuentes públicas que miden, desde distintos ángulos, qué tanto se usa, se busca y se admira cada lenguaje. Cada una aporta una pieza del rompecabezas; juntas dan una visión bastante completa del lugar de C en la industria hoy.\cite{stackoverflow,octoverse,tiobe,googleTrends}
 
@@ -347,11 +363,13 @@ Además de los flags ya mencionados, hay otros que vale la pena conocer desde el
     Los compiladores modernos como GCC y Clang tienen optimizaciones impresionantes. Con \texttt{-O3}, un programa en C bien escrito puede correr entre cinco y diez veces más rápido que la versión sin optimizar (\texttt{-O0}). Hay optimizaciones tan agresivas que el compilador reorganiza el código de maneras que parecen contradecir lo que escribió el programador, pero el resultado es matemáticamente equivalente y significativamente más rápido. La optimización agresiva es una de las razones por las que C sigue siendo el lenguaje de referencia cuando se necesita exprimir al máximo el hardware.
 \end{curiosity}
 
-
+\ifSubfilesClassLoaded{%
 \stepcounter{section}
 \renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
 \addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
 \bibliographystyle{IEEEtran}
 \bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+}{%
+}
 
 \end{document}

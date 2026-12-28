@@ -1,118 +1,122 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
 \graphicspath{{shared-media/logos/}{basic/media/}}
-\setlist[enumerate,1]{label=\textbf{\arabic*.}, font=\bfseries}
-\geometry{
-    includehead,
-    nomarginpar,
-    headheight = 3.3cm,
-    top = 1cm,
-    left = 3cm,
-    right = 3cm,
-    bottom = 3cm,
-    footskip = 30pt
-}
-\pagestyle{fancy}
-\fancyhead{}\fancyfoot{}
-\fancyhead[L]{\includegraphics[height=2.8cm,keepaspectratio]{fi_color.png}}
-\fancyhead[C]{\Large Facultad de Ingeniería \\[5mm] \textbf{Departamento de Computación} \\ Cursos Intersemestrales \vfill}
-\fancyhead[R]{\vspace{8mm}\includegraphics[width=2.7cm,keepaspectratio]{ing_compu.png}}
-\renewcommand{\headrulewidth}{1pt}
-\fancyfoot[C]{\thepage}
 
 \begin{document}
+\newcommand{\topicname}{Temario}
+
+\infocursolayout
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+}{%
+% --- Book ---
+\newpage
+\renewcommand{\thesubsection}{\arabic{subsection}.\hspace{-10pt}}
+\addcontentsline{toc}{section}{\topicname}
+}
 
 \large
 
 \begin{center}
-    {\Huge Temario - Introducción a la programación con lenguaje C } \\[5mm]
+    {\Huge \topicname - Introducción a la programación con lenguaje C (Básico) } \\[5mm]
     \textcolor{darkgray}{\Large Facultad de Ingeniería UNAM} \\[1cm]
 \end{center}
 
-\hfill \textbf{Duración:} 20 horas. \\
+\begin{flushright}
+\begin{tabular}{@{}r@{ }l@{}}
+    \textbf{Modalidad:} & Híbrida. \\
+    \textbf{Duración:}  & 20 horas. \\
+    \textbf{Horario:} & 9:00 a 13:00 hrs. \\
+\end{tabular}
+\end{flushright}
 
-\noindent\textbf{Objetivo general:} Al finalizar el curso, el alumno habrá adquirido una perspectiva general sobre la programación como herramienta para desarrollar proyectos propios, así como una base sólida en la sintaxis, semántica y particularidades del lenguaje C y su aplicación bajo buenas prácticas de programación.\\
+\noindent \textbf{Introducción:} Aprender los conceptos básicos de programación no se limita únicamente a aprender cómo programar, sino brinda también herramientas y conocimientos útiles en el uso general de las tecnologías de la información, reconocer patrones y mecanismos universales dotará al estudiante de facilidad adicional al momento de aprender nuevas tecnologías. El lenguaje C ha tenido un papel fundamental desde su aparición en este sentido, se posiciona naturalmente como una alternativa con numerosas ventajas para que el estudiante se acerque a dichos mecanismos. \\
 
-\begin{enumerate}
+\noindent \textbf{Objetivo:} Al finalizar este curso, el alumno habrá adquirido una perspectiva general sobre la programación como herramienta para desarrollar proyectos propios; habrá entendido los fundamentos de la lógica de programación y será capaz de leer, escribir diseñar y ejecutar código fuente estructurado en el lenguaje C para aplicaciones básicas.\\
+
+\noindent \textbf{Perfil de ingreso:} El curso está dirigido a cualquier persona interesada en introducirse al mundo de la programación. No se requiere experiencia previa escribiendo código ni conocimientos técnicos avanzados. Se recomienda contar con:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Manejo básico de un sistema operativo (gestión de archivos y directorios).
+    \item Disposición para el análisis y la resolución lógica de problemas.\\
+\end{itemize}
+
+\vspace{5pt}
+\noindent \textbf{Perfil de egreso:} Al concluir el curso, el alumno será capaz de:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Identificar la presencia y los usos de la programación como parte de las tecnologías de la información.
+    \item Reconocer el lugar del lenguaje C en la perspectiva de desarrollo actual.
+    \item Configurar y utilizar un entorno de desarrollo para compilar y ejecutar programas en C.
+    \item Aplicar tipos de datos primitivos y operadores para la manipulación de información.
+    \item Controlar el flujo de ejecución de un programa mediante estructuras condicionales e iterativas.
+    \item Almacenar y procesar colecciones de datos utilizando arreglos unidimensionales, multidimensionales y cadenas de caracteres.
+    \item Estructurar, segmentar y reutilizar código mediante la declaración de funciones.
+\end{itemize}
+
+\vspace{5pt}
+\noindent \textbf{Materiales y metodologías:} Para el cumplimiento de los objetivos del curso, se hará uso de:
+\begin{itemize}[noitemsep, topsep=3pt]
+    \item Documentos de apoyo para el acompañamiento teórico de los temas.
+    \item Diapositivas de exposición durante las sesiones.
+    \item Explicaciones en vivo de los conceptos teóricos.
+    \item Ejercicios de programación guiados durante las sesiones síncronas.
+    \item Ejercicios de tarea prácticos.
+    \item Proyecto integrador final.
+\end{itemize}
+
+\vspace{5pt}
+\noindent \textbf{Contenidos:}
+
+\begin{temario}
     \item \textbf{Introducción a la programación}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+        \begin{temario}
             \item ¿Qué es la programación?
             \item Usos de la programación.
             \item Panorama de la programación.
             \item Conceptos básicos.
             \item Representación de la información.
-        \end{enumerate}
+        \end{temario}
     \item \textbf{Preparando el entorno de desarrollo en C}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+        \begin{temario}
             \item ¿Por qué C?
             \item Compiladores de C.
             \item Entornos de desarrollo integrados.
             \item Proceso de compilación.
-        \end{enumerate}
+        \end{temario}
     \item \textbf{Sintaxis básica}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+        \begin{temario}
             \item ¡Hola, mundo!
             \item Variables y tipos de datos primitivos.
             \item Operadores.
             \item Conversión entre tipos de datos.
             \item Lectura y escritura.
             \item Comentarios.
-            \newpage
-        \end{enumerate}
+        \end{temario}
+\newpage
     \item \textbf{Estructuras de control}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+        \begin{temario}
             \item Operadores lógicos.
             \item Estructuras condicionales.
             \item Estructuras iterativas.
-        \end{enumerate}
+        \end{temario}
     \item \textbf{Arreglos}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+        \begin{temario}
             \item Declaración e inicialización de arreglos.
             \item Acceso e iteración sobre arreglos.
             \item Lectura y escritura de arreglos.
             \item Cadenas de caracteres.
             \item Arreglos multidimensionales.
-        \end{enumerate}
+        \end{temario}
     \item \textbf{Funciones}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
+        \begin{temario}
             \item Definición de funciones.
             \item Parámetros y argumentos.
             \item Tipos de retorno.
             \item Recursividad.
-        \end{enumerate}
-    \item \textbf{Apuntadores}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
-            \item Apuntadores a variables.
-            \item Operador indirección.
-            \item Arreglos como apuntadores.
-            \item Paso de variables por valor y por referencia.
-            \item Apuntadores múltiples.
-        \end{enumerate}
-    \item \textbf{Tipos de datos abstractos}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
-            \item Tipo de dato estructura.
-            \item Alias para tipos de datos.
-            \item Miembros como apuntadores.
-        \end{enumerate}
-    \item \textbf{Memoria dinámica}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
-            \item Memoria estática y dinámica.
-            \item Funciones de gestión de memoria.
-            \item Arreglos dinámicos.
-        \end{enumerate}
-    \item \textbf{Complementos útiles al lenguaje}
-        \begin{enumerate}[label=\arabic{enumi}.\arabic*, widest=99]
-            \item Declaración de constantes.
-            \item Proyectos multiarchivo.
-            \item Bibliotecas propias.
-            \item Buenas prácticas de programación.
-            \item Operadores a nivel de bits.
-            \item Comentarios de documentación.
-            \item Lectura y escritura de archivos.
-            \item Bibliotecas de uso conveniente.
-            \item Generación de números pseudo-aleatorios.
-        \end{enumerate}
-\end{enumerate}
+        \end{temario}
+\end{temario}
+
+\infocursolayoutend
 
 \end{document}

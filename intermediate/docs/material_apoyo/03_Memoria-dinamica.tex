@@ -1,13 +1,18 @@
-\documentclass{article}
+\documentclass[intermediate/docs/material_apoyo/material-completo-intermedio]{subfiles}
 
 \input{config/preamble}
-\graphicspath{{shared-media/}{shared-media/logos/}{intermediate/media/03_memoria_dinámica/}}
-\newcommand{\doctitle}{\topicnumber. Memoria dinámica}
+\graphicspath{{shared-media/}{shared-media/logos/}{intermediate/media/03_memoria-dinamica/}}
 \newcommand{\coursename}{Lenguaje C (Intermedio)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{3}
+\newcommand{\topicname}{Memoria dinámica}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -21,6 +26,18 @@
 \newpage
 \pagenumbering{arabic}
 \setcounter{page}{1}
+}{%
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 Hasta ahora, todos los temas vistos en el temario habían utilizado lo que llamamos memoria \textit{estática}. Esto quiere decir que todas las variables, arreglos y espacio en memoria debía estar declarada de antemano para que pudiera ser decidida en \textit{tiempo de compilación}. El programa nos indica cuántos bytes necesita cada variable o arreglo, y esa cantidad queda fija durante toda la ejecución. Sin embargo, los programas que realizamos quedarían demasiado restringidos si tan solo pudiéramos usar cierta cantidad de memoria. Es aquí donde introducimos el concepto de memoria dinámica.
 
@@ -421,10 +438,16 @@ En estas estructuras, los elementos están dispersos en el \textit{heap} y conec
     Al trabajar con estructuras conectadas por apuntadores (como en una lista ligada), liberar la memoria requiere más cuidado. Si tienes varias estructuras enlazadas entre sí en el \textit{heap}, no basta con hacer \texttt{free} a la primera de ellas. Si destruyes el primer eslabón, pierdes el acceso a los demás pero su memoria sigue ocupada. El programador debe asegurarse de recorrer los apuntadores y liberar cada una de las estructuras reservadas para no dejar memoria sin liberar (fugas de memoria).
 \end{warning}
 
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
 \stepcounter{section}
 \renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
 \addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
 \bibliographystyle{IEEEtran}
-\bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+\bibliography{intermediate/bibliography/main, intermediate/bibliography/web, intermediate/bibliography/misc}
+}{%
+% --- Book ---
+}
 
 \end{document}

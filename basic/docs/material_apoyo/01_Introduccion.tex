@@ -1,13 +1,17 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
 \graphicspath{{shared-media/}{shared-media/logos/}{basic/media/01_introduccion/}}
-\newcommand{\doctitle}{\topicnumber. Introducción a la programación}
 \newcommand{\coursename}{Introducción a la programación con Lenguaje C (Básico)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{1}
+\newcommand{\topicname}{Introducción a la programación}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -20,7 +24,19 @@
 \thispagestyle{fancy}
 \newpage
 \pagenumbering{arabic}
-\setcounter{page}{1}
+\setcounter{page}{1}%
+}{%
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+    {\Huge \booktitle } \\[5mm]
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 \noindent La computación es una parte esencial de nuestra vida cotidiana. Casi todos los aparatos electrónicos que usamos día a día tienen una especie de computadora que los hace funcionales: calculadoras que operan, redes sociales que conectan a la gente, computadoras personales con un sinfín de propósitos, y cualquier dispositivo electrónico que puedas observar.
 
@@ -605,10 +621,13 @@ Dentro del procesador mismo existen los \textbf{registros}: casillas de memoria 
 
 %En resumen, cuando un programa escrito en C declara una variable y le asigna un valor, lo que está haciendo es pedirle a la memoria un espacio (típicamente de 4 u 8 bytes) identificado por una dirección, y guardar ahí el valor convertido a la secuencia de bits correspondiente. Toda la lógica, los algoritmos, los ciclos y las decisiones que vimos en las secciones anteriores terminan reduciéndose, al final, a operaciones sobre estos bytes. Esa es la capa más básica con la que un programador de C trabaja, y es justo el siguiente paso del curso: entender cómo se traducen las instrucciones que escribimos en C a estas manipulaciones de bytes en memoria, y cómo las herramientas del lenguaje nos hacen la vida más fácil al evitar que tengamos que tratar con direcciones a mano en todo momento.
 
+\ifSubfilesClassLoaded{%
 \stepcounter{section}
 \renewcommand{\refname}{\topicnumber.\arabic{section} \quad Referencias}
 \addcontentsline{toc}{section}{\protect\numberline{\thesection}Referencias}
 \bibliographystyle{IEEEtran}
-\bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}
+\bibliography{basic/bibliography/main, basic/bibliography/web, basic/bibliography/misc}%
+}{%
+}
 
 \end{document}

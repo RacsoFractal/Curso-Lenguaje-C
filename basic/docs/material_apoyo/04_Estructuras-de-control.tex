@@ -1,13 +1,17 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
 \graphicspath{{shared-media/}{shared-media/logos/}}
-\newcommand{\doctitle}{\topicnumber. Estructuras de control}
 \newcommand{\coursename}{Introducción a la programación con Lenguaje C (Básico)}
 \input{config/header}
 
 \begin{document}
 \newcommand{\topicnumber}{4}
+\newcommand{\topicname}{Estructuras de control}
+\newcommand{\doctitle}{\topicnumber. \topicname}
+\newcommand{\booktitle}{\thesection. \topicname}
+
+\ifSubfilesClassLoaded{%
 \pagenumbering{Roman}
 
 \vspace*{0pt plus 1fill}
@@ -20,7 +24,19 @@
 \thispagestyle{fancy}
 \newpage
 \pagenumbering{arabic}
-\setcounter{page}{1}
+\setcounter{page}{1}%
+}{%
+\newpage
+\refstepcounter{section}%
+\addcontentsline{toc}{section}{\booktitle}
+\vspace*{0pt plus 1fill}
+\begin{center}
+  {\Huge \booktitle}\\[5mm]
+\end{center}
+\vfill
+\localtableofcontents
+\newpage
+}
 
 Retomando lo visto en el Tema 1 con los diagramas de flujo y pseudocódigo, una característica fundamental de un programa es la capacidad de tomar decisiones. El lenguaje debe ser capaz de hacer comparaciones que den lugar a la toma de decisiones, que tendrá una consecuencia en la dirección que tome el flujo del programa durante su ejecución.
 La toma de decisiones es lo que diferencia a una receta de cocina de un algoritmo computacional.

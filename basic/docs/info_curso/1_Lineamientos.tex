@@ -1,45 +1,52 @@
-\documentclass{article}
+\documentclass[basic/docs/material_apoyo/material-completo-basico]{subfiles}
 
 \input{config/preamble}
 \graphicspath{{shared-media/logos/}{basic/media/}}
 \setlist[enumerate,1]{label=\textbf{\arabic*.}, font=\bfseries}
 \renewcommand{\thesection}{\arabic{section}.\hspace{-10pt}}
-\geometry{
-    includehead,
-    nomarginpar,
-    headheight = 3.3cm,
-    top = 1cm,
-    left = 3cm,
-    right = 3cm,
-    bottom = 3cm,
-    footskip = 30pt
-}
-\pagestyle{fancy}
-\fancyhead{}\fancyfoot{}
-\fancyhead[L]{\includegraphics[height=2.8cm,keepaspectratio]{fi_color.png}}
-\fancyhead[C]{\Large Facultad de Ingeniería \\[5mm] \textbf{Departamento de Computación} \\ Cursos Intersemestrales \vfill}
-\fancyhead[R]{\vspace{8mm}\includegraphics[width=2.7cm,keepaspectratio]{ing_compu.png}}
-\renewcommand{\headrulewidth}{1pt}
-\fancyfoot[C]{\thepage}
 
 \begin{document}
+\newcommand{\topicname}{Lineamientos}
+
+\infocursolayout
+
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+}{%
+% --- Book ----
+\newpage
+\renewcommand{\thesubsection}{\arabic{subsection}.\hspace{-10pt}}
+\addcontentsline{toc}{section}{\topicname}
+}
 
 \large
 
 \begin{center}
-    {\Huge Lineamientos del curso - Introducción a la programación con lenguaje C } \\[5mm]
+    {\Huge \topicname{} - Introducción a la programación con lenguaje C } \\[5mm]
     \textcolor{darkgray}{\Large Facultad de Ingeniería UNAM} \\[1cm]
 \end{center}
 
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
 \section{Objetivo}
-
-ola
+}{%
+% --- Book ---
+\refstepcounter{subsection}%
+\section*{\thesubsection. \quad Objetivo}
+}
 
 El presente curso tiene como objetivo brindar una perspectiva amplia al estudiante sobre la programación en el sector de la tecnología utilizando el lenguaje C como punto de partida. Es posible definir el curso también como un \textit{curso de programación para no programadores}, pues se plantea abordar la programación desde los conceptos más básicos y sin antecedentes.
 
 Al terminar el curso, el alumno podrá leer y escribir código fuente en lenguaje C en aplicaciones sencillas, haciendo uso de funciones, memoria dinámica, apuntadores y estructuras de control de flujo, bajo buenas prácticas. Conocerá el papel del lenguaje C en la industria, y contará con la seguridad en sí mismo necesaria para aprender otros lenguajes de programación y tecnologías.
 
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
 \section{Temario}
+}{%
+% --- Book ---
+\refstepcounter{subsection}%
+\section*{\thesubsection. \quad Temario}
+}
 
 El curso se divide en tres módulos. El \textbf{primero} es el de \textbf{introducción a la programación}, conformado por los temas 1 y 2, en el que se presentará al alumno el panorama general de las tecnologías de desarrollo en el sector tecnológico y su papel dentro de la computación; dando también el espacio necesario para justificar la decisión de utilizar lenguaje C como punto de partida, el contexto en el que está envuelto y cómo preparar el espacio necesario para empezar a programar.
 
@@ -60,7 +67,14 @@ Finalmente, el \textbf{tercer} módulo \textbf{características del lenguaje C},
     \item Complementos útiles al lenguaje
 \end{enumerate}
 
-\section{Metodología}
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+    \section{Metodología}
+}{%
+% --- Book ---
+\refstepcounter{subsection}%
+\section*{\thesubsection. \quad Metodología}
+}
 
 El curso será impartido a lo largo de 5 días con 4 horas diarias, para un total de \textbf{20 horas} síncronas híbridas, además de trabajo en casa.
 
@@ -134,7 +148,14 @@ int main() {
 
 De manera similar a lo mencionado antes, cuando el estudiante encuentre el formato anterior (Código \ref{lst:example-lineamientos}) puede confiar en que estará viendo sintaxis, en principio, válida y correcta del lenguaje C con la única excepción de los \textbf{marcadores}. Los marcadores como \lstmark{1} y \lstmark{2} son, como su nombre lo indica, marcas llamativas que pueden aparecer en cualquier parte del código y que sirven para enfatizar partes de él. Como se mencionó al inicio de la \textbf{metodología}, es imposible aislar el contenido nuevo de lo ya visto hasta el momento, y también es importante que el estudiante no pierda el foco sobre lo que debe estudiar en cada ejemplo y ejercicio. Por ello, esta guía de atención que el estudiante debe tener contextualizará los elementos específicos que se quieran explicar.
 
-\section{Canales de comunicación}
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+    \section{Canales de comunicación}
+}{%
+% --- Book ---
+\refstepcounter{subsection}%
+\section*{\thesubsection. \quad Canales de comunicación}
+}
 
 \begin{itemize}
     \item \textbf{Zoom Meetings} como herramienta para las sesiones síncronas del curso.
@@ -142,7 +163,14 @@ De manera similar a lo mencionado antes, cuando el estudiante encuentre el forma
     \item \textbf{Correo electrónico} para situaciones extraordinarias o que necesiten de conversación uno a uno alumno - instructor.
 \end{itemize}
 
-\section{Evaluación}
+\ifSubfilesClassLoaded{%
+% --- Standalone ---
+    \section{Evaluación}
+}{%
+% --- Book ---
+\refstepcounter{subsection}%
+\section*{\thesubsection. \quad Evaluación}
+}
 
 Al finalizar el curso, los alumnos inscritos podrán ser acreedores al \textbf{certificado de acreditación del curso} siempre y cuando obtengan una calificación \textbf{mínima} de \textbf{8.0} en la evaluación del curso, a especificar conforme a los siguientes rubros:
 
@@ -154,5 +182,7 @@ Al finalizar el curso, los alumnos inscritos podrán ser acreedores al \textbf{c
 \end{itemize}
 
 Al finalizar el curso, los alumnos deberán contestar la encuesta de satisfacción.
+
+\infocursolayoutend
 
 \end{document}
