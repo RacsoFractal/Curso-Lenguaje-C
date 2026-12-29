@@ -80,6 +80,8 @@ Pequeño texto de ejemplo, no siempre es necesario llevarlos a la par.
 Como se puede ver, se pueden poner dos párrafos seguidos, y se diferenciará uno del otro por la barra de separación que hay en medio. Así, se puede utilizar un párrafo exclusivamente por cada idea que se quiera explorar, y tener la libertad de utilizar el formato de columnas duales. También se puede ver, que el corte entre páginas funciona correctamente, y que, aunque la longitud en el texto de los párrafos izquierdo y derecho no concuerden, se alineará de forma automática y correcta como debe de ser.
 }
 
+Ejemplo de caja de definición.
+
 \begin{definition}
     \begin{term}{Concepto}
         Dentro del entorno, puedes escribir con normalidad toda la definición del concepto que quieras. Te puedes extender tanto como quieras.
@@ -93,6 +95,30 @@ Como se puede ver, se pueden poner dos párrafos seguidos, y se diferenciará un
         Puedes utilizar la misma caja para definir otro concepto, y utilizar las etiquetas vistas antes. No sé qué tan útil pueda ser, pero a lo mejor y sí es requerido. En general, por la forma en que están definidos los \textbf{entornos} es una posibilidad.
     \end{term}
 \end{definition}
+
+Ejemplo de sintaxis.
+
+\begin{syntaxbox}{Variables}
+    \SyntaxDeclaration!<tipo> <id> [= <valor>] [, <id> [= <valor>]] ... ;!
+    \SyntaxDeclaration!<tipo> <id>;!
+    \SyntaxDeclaration!<tipo> <id> = <valor>;!
+
+    \begin{syntaxparameters}
+        \SyntaxPlaceholder{tipo} Tipo de dato \textbf{primitivo} del que se quiere declarar la nueva variable.\\
+        Ejemplo: \SyntaxCode!int! \SyntaxCode!float! \SyntaxCode!char!
+    
+        \SyntaxPlaceholder{id}
+        Cualquier identificador válido según las reglas para nombrar identificadores, que se quiera asignar a la nueva variable declarada.\\
+        Ejemplo: \SyntaxCode!x > 0! \SyntaxCode!ready && valid!
+
+        \SyntaxPlaceholder{valor} Valor de inicialización, valor que contendrá la variable desde el mismo momento de su declaración. Debe coincidir con \texttt{<tipo>}.\\
+        Ejemplo: \SyntaxCode!x--;! \SyntaxCode!return;!
+    \end{syntaxparameters}
+
+    \begin{syntaxexamples}
+        \SyntaxCode!int x;! \SyntaxCode!float unFloat = 1.0f;!
+    \end{syntaxexamples}
+\end{syntaxbox}
 
 \begin{figure}[ht]
     \centering
@@ -148,8 +174,6 @@ Este es un ejemplo donde se puede utilizar código en línea, así, será fácil
 
 La función \code{printf} es especial, porque esté definida dentro de la cabecera (biblioteca) \code{stdio}, y permite imprimir cosas por medio de la \textbf{salida estándar} que para nosotros será el teclado. ¿Y qué pasa si es una línea completa muy larga?\linebreak \code{float multiplicar(float x,float y){ [...] }} No va a poder romperse, así que habría que romperla a mano, o moverla a un párrafo aparte cuando sea necesario.
 }
-
-\newpage
 
 \lipsum[1]\cite{stackoverflow,tiobe,octoverse}
 

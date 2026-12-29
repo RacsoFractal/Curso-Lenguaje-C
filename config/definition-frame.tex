@@ -1,3 +1,68 @@
+% Load after config/colors, tcolorbox[most], adjustbox and xparse.
+% A definition has one heading and any number of terms. Keep the body in
+% normal paragraphs so the outer frame can split between or within terms.
+\newlength{\DefinitionInset}
+\newlength{\DefinitionLabelWidth}
+\newcommand{\DefinitionSerif}{\fontfamily{ptm}\selectfont}
+\newcommand{\DefinitionHeading}{%
+  {\fontsize{10}{12}\selectfont\bfseries\color{DefinitionCategory}%
+    \noindent\llap{\makebox[\DefinitionLabelWidth][l]{D\kern.09em E\kern.09em F\kern.09em I\kern.09em N\kern.09em I\kern.09em C\kern.09em I\kern.09em Ó\kern.09em N}\hspace{14pt}}\par}%
+}
+\NewDocumentEnvironment{definition}{}{%
+  \setlength{\DefinitionInset}{.277\linewidth}%
+  \setlength{\DefinitionLabelWidth}{\dimexpr\DefinitionInset-23pt\relax}%
+  \begin{tcolorbox}[enhanced,breakable,sharp corners,frame hidden,
+    colback=DefinitionBackground,colupper=DefinitionText,
+    boxrule=0pt,boxsep=0pt,left={\DefinitionInset+14pt},right=10pt,
+    top=10pt,bottom=10pt,before skip=10pt,after skip=10pt,
+    borderline west={2.8pt}{0pt}{DefinitionFrame},
+    overlay={\draw[DefinitionDivider,line width=.6pt]
+      ([xshift=\DefinitionInset,yshift=-9pt]frame.north west) --
+      ([xshift=\DefinitionInset,yshift=9pt]frame.south west);}]%
+  \DefinitionSerif\fontsize{10.5}{12.6}\selectfont
+  \parindent=0pt\parskip=2pt\emergencystretch=1em
+  \DefinitionHeading\nobreak\ignorespaces
+}{%
+  \par\end{tcolorbox}%
+}
+
+% A zero-width label shares the first line's baseline and page break.
+% The 14pt gap mirrors the inset from the divider to the prose.
+\NewDocumentEnvironment{term}{m}{%
+  \par\addvspace{8pt}%
+  \noindent\llap{%
+    \makebox[\DefinitionLabelWidth][l]{%
+      \Large\bfseries\color{DefinitionText}%
+      \adjustbox{max width=\DefinitionLabelWidth}{#1}}%
+    \hspace{14pt}}%
+  \ignorespaces
+}{\par}
+% Keep 6pt before a group of notes and 2pt between its entries.
+\NewDocumentCommand{\context}{m +m}{\DefinitionContextRow{6pt}{#1}{#2}}
+\NewDocumentCommand{\DefinitionContextRow}{m m +m}{%
+  \par\addvspace{#1}%
+  % Keep the original first paragraph. Avoid adding parskip to later gaps.
+  \begingroup
+    \ifdim#1=2pt\relax\parskip=0pt\relax\fi
+    \noindent
+  \endgroup
+  \textbf{#2}\enspace\textemdash\enspace #3\par
+  \DefinitionNextContext}
+\ExplSyntaxOn
+\cs_new_protected:Npn \DefinitionNextContext
+  {
+    \peek_remove_spaces:n
+      {
+        \peek_meaning_remove:NTF \par
+          {\DefinitionNextContext}
+          {\peek_meaning_remove:NT \context {\DefinitionContextRow{2pt}}}
+      }
+  }
+\ExplSyntaxOff
+
+\endinput
+% Original reference implementation (markup escapes normalized).
+% TeX stops above. Do not load both versions of the same environment.
 %\usepackage[most]{tcolorbox}
 %\usepackage{xparse}
 %\usepackage[x11names,svgnames,dvipsnames]{xcolor}
@@ -53,5 +118,5 @@
 }
 
 \NewDocumentCommand{\context}{m +m}{%
-    \par\smallskip\noindent{\normalsize\textbf{#1 — } #2}
+    \par\smallskip\noindent{\normalsize\textbf{#1 — } #2}%
 }

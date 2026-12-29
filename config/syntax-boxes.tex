@@ -1,0 +1,326 @@
+% Load after colors.tex and tcolorbox[most]. Target: modern pdfLaTeX, T1.
+% Public input is described at the end of this file.
+% Use ASCII source, spaces for indentation and a delimiter absent from the
+% entire example. Both +v commands preserve newlines, including blank rows.
+% Place delimiters adjacent to the first and last characters to avoid extra
+% rows. Normal prose and titles use the document's own input encoding.
+% Inside declarations: @< @> @[ @] @| @... @@ produce literal punctuation.
+% Inside literal examples the same characters need no special treatment.
+
+% 1. Typography and geometry
+\newcommand{\SyntaxInternalHeading}{Ejemplos}
+% Local serif typography for titles and prose.
+\newcommand{\SyntaxInternalTitleFont}{\Large\bfseries\upshape}
+% Use the document's bold typewriter face for all code texts.
+\newcommand{\SyntaxInternalMono}{\ttfamily\bfseries}
+\newlength{\SyntaxInternalWidth}
+\tcbset{
+  syntax manual/.style={
+    enhanced,breakable,sharp corners,frame hidden,
+    colback=SyntaxBackground,colupper=SyntaxText,boxrule=0pt,
+    borderline west={2.8pt}{0pt}{SyntaxFrame},
+    boxsep=0pt,left=14pt,right=10pt,top=7pt,bottom=10pt,
+    before skip=10pt,after skip=10pt,
+    before upper={\fontfamily{ptm}\fontsize{10.5}{12.3}\selectfont\parindent=0pt\parskip=0pt}
+  }
+}
+% Output only short chunks. The parent frame can split between chunks.
+\newcommand{\SyntaxInternalPanel}[1]{%
+  \nointerlineskip
+  \hbox{\tikz\node[fill=SyntaxDeclarationBackground,rounded corners=3pt,
+    outer sep=0pt,inner xsep=8pt,inner ysep=2pt]{\box#1};}%
+}
+% Each chip contains at most one visual line. Keep the enclosing paragraph free.
+\newtcbox{\SyntaxInternalChip}{on line,enhanced,frame hidden,boxrule=0pt,
+  colback=SyntaxCodeBackground,colupper=SyntaxCodeForeground,
+  boxsep=0pt,left=3pt,right=3pt,top=1.5pt,bottom=1.5pt,arc=2.5pt,
+  fontupper=\small\SyntaxInternalMono, before upper=\strut}
+
+\ExplSyntaxOn
+% 2. Input normalization. Preserve source indentation and interior blank lines.
+\seq_new:N \l__syntax_lines_seq
+\tl_new:N \l__syntax_input_tl
+\cs_new_protected:Npn \__syntax_lines:n #1
+  {
+    \tl_set:Nn \l__syntax_input_tl {#1}
+    \tl_replace_all:Nnn \l__syntax_input_tl {\obeyedline} {\__syntax_eol:}
+    \exp_args:NNx \tl_replace_all:Nnn \l__syntax_input_tl
+      { \char_generate:nn {13}{12} } {\__syntax_eol:}
+    \seq_set_split_keep_spaces:NnV \l__syntax_lines_seq {\__syntax_eol:} \l__syntax_input_tl
+  }
+
+% 3. Notation scanner. Keep bracket depth across explicit line breaks.
+\bool_new:N \l__syntax_field_bool
+\bool_new:N \l__syntax_escape_bool
+\int_new:N \l__syntax_depth_int
+\int_new:N \l__syntax_dots_int
+\cs_new_protected:Npn \__syntax_warn:n #1
+  { \PackageWarning{syntax-boxes}{#1} }
+\cs_new_protected:Npn \__syntax_glyph:nn #1#2
+  { \textcolor{Syntax#1}{#2}\penalty 9500\relax }
+\cs_new_protected:Npn \__syntax_literal:n #1
+  { \__syntax_glyph:nn {Literal}
+      {\str_if_eq:nnTF {#1}{'}{\textquotesingle}{#1}} }
+\cs_new_protected:Npn \__syntax_operator:n #1
+  { \__syntax_glyph:nn {Operator}{#1} }
+\cs_new_protected:Npn \__syntax_flush_dots:
+  {
+    \int_step_inline:nn {\l__syntax_dots_int}{\__syntax_literal:n {.}}
+    \int_zero:N \l__syntax_dots_int
+  }
+\cs_new_protected:Npn \__syntax_token:n #1
+  {
+    \bool_if:NTF \l__syntax_field_bool
+      {
+        \__syntax_glyph:nn {Placeholder}{#1}
+        \str_if_eq:nnT {#1}{>} {\bool_set_false:N \l__syntax_field_bool}
+      }
+      {
+        \bool_if:NTF \l__syntax_escape_bool
+          {
+            \bool_set_false:N \l__syntax_escape_bool
+            \str_if_in:nnF {@[]<>|.}{#1}
+              { \__syntax_warn:n {Unknown~escape~@#1} \__syntax_literal:n {@} }
+            \__syntax_literal:n {#1}
+          }
+          {
+            \str_if_eq:nnF {#1}{.}{\__syntax_flush_dots:}
+            \str_case:nnF {#1}
+              {
+                {@}{\bool_set_true:N \l__syntax_escape_bool}
+                {<}{\bool_set_true:N \l__syntax_field_bool
+                    \__syntax_glyph:nn {Placeholder}{<}}
+                {>}{\__syntax_warn:n {Unexpected~>} \__syntax_literal:n {>}}
+                {[}{\int_incr:N \l__syntax_depth_int \__syntax_operator:n {[}}
+                {]}{
+                  \int_compare:nNnTF {\l__syntax_depth_int}>{0}
+                    {\int_decr:N \l__syntax_depth_int}
+                    {\__syntax_warn:n {Unexpected~closing~bracket}}
+                  \__syntax_operator:n {]}
+                }
+                {|}{\__syntax_operator:n {|}}
+                {.}{
+                  \int_incr:N \l__syntax_dots_int
+                  \int_compare:nNnT {\l__syntax_dots_int}={3}
+                    {\__syntax_operator:n {...}\int_zero:N \l__syntax_dots_int}
+                }
+                {~}{\penalty 0\relax\kern\fontdimen2\font}
+              }
+              {\__syntax_literal:n {#1}}
+          }
+      }
+  }
+\cs_new_protected:Npn \__syntax_declare:n #1
+  {
+    \par
+    \group_begin:
+    \large\SyntaxInternalMono\raggedright
+    \__syntax_lines:n {#1}
+    \seq_map_inline:Nn \l__syntax_lines_seq
+      {
+        \noindent\hangindent=1em\strut
+        \str_if_in:nnT {##1}{<>}{\__syntax_warn:n {Empty~placeholder}}
+        \str_map_inline:nn {##1}{\__syntax_token:n {####1}}
+        \__syntax_flush_dots:
+        \bool_if:NT \l__syntax_escape_bool
+          { \__syntax_warn:n {Trailing~escape} \__syntax_literal:n {@}
+            \bool_set_false:N \l__syntax_escape_bool }
+        \par
+      }
+    \bool_if:NT \l__syntax_field_bool {\__syntax_warn:n {Unclosed~placeholder}}
+    \int_compare:nNnT {\l__syntax_depth_int}>{0}
+      {\__syntax_warn:n {Unclosed~optional~group}}
+    \group_end:
+  }
+
+% 4. Literal code. Split long lines at the last available space. Only split
+% inside a token if it exceeds the column. No hyphens or source expansion.
+\str_new:N \l__syntax_rest_str
+\int_new:N \l__syntax_limit_int
+\int_new:N \l__syntax_cut_int
+\bool_new:N \l__syntax_block_bool
+\int_new:N \l__syntax_widest_int
+\dim_new:N \l__syntax_row_dim
+\cs_new_protected:Npn \__syntax_chip:n #1
+  {
+    \SyntaxInternalChip{
+      \bool_if:NT \l__syntax_block_bool
+        {\tex_hbox:D to \l__syntax_row_dim \bgroup}
+      \str_map_inline:nn {#1}
+        {\str_if_eq:nnTF {##1}{~}{\kern\fontdimen2\font}
+          {\str_if_eq:nnTF {##1}{'}{\textquotesingle}{##1}}}
+      \bool_if:NT \l__syntax_block_bool {\hfil\egroup}
+    }
+  }
+\cs_new_protected:Npn \__syntax_row:n #1
+  {\noindent\__syntax_chip:n {#1}\par}
+\cs_new_protected:Npn \__syntax_wrap:n #1
+  {
+    \str_set:Nn \l__syntax_rest_str {#1}
+    \int_while_do:nn
+      {\str_count:N \l__syntax_rest_str > \l__syntax_limit_int}
+      {
+        \int_set_eq:NN \l__syntax_cut_int \l__syntax_limit_int
+        \int_step_inline:nnnn {1}{1}{\l__syntax_limit_int}
+          {
+            \str_if_eq:eeT {\str_item:Nn \l__syntax_rest_str {##1}}{~}
+              {\int_set:Nn \l__syntax_cut_int {##1}}
+          }
+        \exp_args:Ne \__syntax_row:n
+          {\str_range:Nnn \l__syntax_rest_str {1}{\l__syntax_cut_int}}
+        \str_set:Ne \l__syntax_rest_str
+          {\str_range:Nnn \l__syntax_rest_str {\l__syntax_cut_int+1}{-1}}
+      }
+    \exp_args:NV \__syntax_row:n \l__syntax_rest_str
+  }
+\bool_new:N \l__syntax_parameters_bool
+\cs_new_protected:Npn \__syntax_code:n #1
+  {
+    \group_begin:
+    \small\SyntaxInternalMono
+    \__syntax_lines:n {#1}
+    \int_set:Nn \l__syntax_limit_int
+      {\int_max:nn {1}{\int_div_truncate:nn
+        {\dim_to_decimal_in_sp:n {\linewidth-6pt}}
+        {\dim_to_decimal_in_sp:n {\fontcharwd\font 77}}}}
+    \seq_map_inline:Nn \l__syntax_lines_seq
+      {
+        \int_set:Nn \l__syntax_widest_int
+          {\int_max:nn {\l__syntax_widest_int}{\str_count:n {##1}}}
+      }
+    \bool_if:nTF {\int_compare_p:n {\l__syntax_widest_int > \l__syntax_limit_int} ||
+      \int_compare_p:n {\seq_count:N \l__syntax_lines_seq > 1}}
+      {
+        \bool_set_true:N \l__syntax_block_bool
+        \dim_set:Nn \l__syntax_row_dim
+          {\int_min:nn {\l__syntax_widest_int}{\l__syntax_limit_int}
+           \fontcharwd\font 77}
+        \par\nobreak\smallskip\parskip=0pt
+        \seq_map_function:NN \l__syntax_lines_seq \__syntax_wrap:n
+        \smallskip
+      }
+      {
+        \bool_if:NT \l__syntax_parameters_bool
+          {
+            % Add stretch only to existing gaps in an example row.
+            \mode_if_horizontal:T
+              {
+                \dim_compare:nNnT {\tex_lastskip:D}>{0pt}
+                  {\unskip\hskip .5em~plus~1em~minus~.1em\relax}
+              }
+          }
+        \__syntax_chip:n {#1}
+      }
+    \group_end:
+  }
+
+% 5. Group adjacent declarations without scanning their verbatim arguments
+% as ordinary macro arguments. Repack long panels in bounded vertical slices.
+\box_new:N \l__syntax_panel_box
+\box_new:N \l__syntax_slice_box
+\bool_new:N \l__syntax_collecting_bool
+\cs_new_protected:Npn \__syntax_panel_end:
+  {
+    \vbox_set_end:
+    \group_begin:
+    \splittopskip=0pt\relax \splitmaxdepth=5pt\relax
+    \vbadness=10000\relax
+    \dim_while_do:nn
+      {\box_ht:N \l__syntax_panel_box > 63pt}
+      {
+        \vbox_set_split_to_ht:NNn \l__syntax_slice_box \l__syntax_panel_box {46pt}
+        \vbox_set:Nn \l__syntax_slice_box {\vbox_unpack_drop:N \l__syntax_slice_box}
+        \SyntaxInternalPanel{\l__syntax_slice_box}
+        \penalty0\relax
+      }
+    \SyntaxInternalPanel{\l__syntax_panel_box}
+    \group_end:
+  }
+\cs_new_protected:Npn \__syntax_next:
+  {
+    \peek_remove_spaces:n
+      {
+        \peek_meaning_remove:NTF \par
+          {\__syntax_next:}
+          {\peek_meaning:NF \SyntaxDeclaration {\__syntax_panel_end:}}
+      }
+  }
+
+% 6. Public API. Use a fresh delimiter absent from the source for +v.
+% syntaxbox{name}: wrap the serif title inside the frame.
+\NewDocumentEnvironment{syntaxbox}{m}
+  {
+    \begin{tcolorbox}[syntax~manual]
+    {\raggedright\SyntaxInternalTitleFont\color{SyntaxTitle}
+      {\fontsize{13}{15}\selectfont\color{SyntaxCategory}
+       S\kern.065em I\kern.065em N\kern.065em T\kern.065em A\kern.065em X\kern.065em I\kern.065em S}
+      \nobreak\hspace{.32em}\textendash\nobreak\hspace{.32em}#1\par}
+    \nobreak\vspace{9pt}\ignorespaces
+  }
+  {\end{tcolorbox}}
+% Hybrid source: escape literal operators with @. Double @ for literal @.
+\NewDocumentCommand{\SyntaxDeclaration}{+v}
+  {
+    \bool_if:NF \l__syntax_collecting_bool
+      {
+        \par\vbox_set:Nw \l__syntax_panel_box
+        \bool_set_true:N \l__syntax_collecting_bool
+        \advance\hsize by -16pt\relax \linewidth=\hsize
+        \parindent=0pt\relax \parskip=0pt\relax
+        \clubpenalty=0\relax \widowpenalty=0\relax
+      }
+    \__syntax_declare:n {#1}
+    \__syntax_next:
+  }
+% A normal list allows page breaks inside the prose. Leave a blank line
+% before each example row. Labels accept plain names including underscores.
+\NewDocumentEnvironment{syntaxparameters}{}
+  {
+    \begin{list}{}{
+      \setlength{\leftmargin}{\dim_min:nn {8.7em}{.32\linewidth}}
+      \setlength{\labelsep}{.6em}
+      \setlength{\labelwidth}{\dim_eval:n {\leftmargin-\labelsep}}
+      \setlength{\topsep}{8pt}\setlength{\partopsep}{0pt}
+      \setlength{\parsep}{1pt}\setlength{\itemsep}{4pt}
+    }
+    \bool_set_true:N \l__syntax_parameters_bool
+    % Justify descriptions locally. The final line keeps normal spacing.
+    \rightskip=0pt\relax
+    \parfillskip=0pt~plus~1fil\relax
+    \emergencystretch=1.5em\relax
+  }
+  {\end{list}}
+\bool_new:N \l__syntax_example_pending_bool
+\cs_new:Npn \__syntax_label:n #1
+  {{\normalsize\SyntaxInternalMono <\tl_to_str:n {#1}>}\enspace\textbf{\char58\relax}}
+\NewDocumentCommand{\SyntaxPlaceholder}{m}
+  {
+    \bool_set_true:N \l__syntax_example_pending_bool
+    \settowidth{\SyntaxInternalWidth}{\__syntax_label:n {#1}}
+    \dim_compare:nNnTF {\SyntaxInternalWidth}>{\labelwidth}
+      {\item[]\leavevmode\hspace*{-\leftmargin}\mbox{\__syntax_label:n {#1}}\par\nobreak}
+      {\item[{\makebox[\labelwidth][r]{\__syntax_label:n {#1}}}]}
+    \ignorespaces
+  }
+% Fixed examples heading. Use whitespace between independent examples.
+\NewDocumentEnvironment{syntaxexamples}{}
+  {
+    \par\addvspace{8pt}
+    {\Large\bfseries\color{SyntaxHeading}\noindent\SyntaxInternalHeading\par}
+    \nobreak\vspace{5pt}\raggedright\ignorespaces
+  }
+  {\par}
+% Literal code is usable in ordinary text. Do not nest inside macro arguments.
+\NewDocumentCommand{\SyntaxCode}{+v}
+  {
+    \bool_if:NT \l__syntax_example_pending_bool
+      {
+        \mode_if_vertical:T
+          {
+            \bool_set_false:N \l__syntax_example_pending_bool
+            \noindent Ejemplo\char58\relax\nobreak\hspace{.4em}
+          }
+      }
+    \__syntax_code:n {#1}
+  }
+\ExplSyntaxOff
